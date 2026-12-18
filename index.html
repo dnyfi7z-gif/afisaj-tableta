@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b1730">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b1730">
 <title>Afișaj</title>
@@ -39,6 +40,14 @@
   html.lite .clock .dg.flip, html.lite .date.chg, html.lite .photo { animation: none; transition: none; }
   html.lite .tap { animation: none; }
   @keyframes kb { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.05) translate(-1%, -.6%); } }
+  /* LUMINA DUPA ORA: dupa apus pagina se intuneca putin; 23-7 ramane doar ceasul, slab. O atingere = lumina 1 minut */
+  #night { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: #000; opacity: 0; transition: opacity 6s ease; }
+  html.dusk #night { opacity: .35; } html.sleep #night { opacity: .86; }
+  .hero, .left, .right, .ambbox, .strip, .dock, .credit, .pill, .fs, .clock, .date { transition: opacity 6s ease; }
+  html.dusk .hero, html.dusk .left, html.dusk .right, html.dusk .ambbox, html.dusk .strip, html.dusk .dock, html.dusk .pill, html.dusk .fs { opacity: .82; }
+  html.sleep .hero, html.sleep .left, html.sleep .right, html.sleep .ambbox, html.sleep .strip, html.sleep .credit { opacity: .1; }
+  html.sleep .dock, html.sleep .pill, html.sleep .fs { opacity: .16; }
+  html.sleep .clock { opacity: .5; } html.sleep .date { opacity: .28; }
   #fx { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   #shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(90deg, rgba(0,0,0,.38), rgba(0,0,0,0) 26%, rgba(0,0,0,0) 72%, rgba(0,0,0,.38)),
@@ -231,7 +240,7 @@
 <body>
 <div id="bg0"></div><div class="photo" id="ph0"></div><div class="photo" id="ph1"></div>
 <canvas id="fx"></canvas>
-<div id="shade"></div>
+<div id="shade"></div><div id="night"></div>
 
 <div class="top">
   <div class="clockbox"><div class="clock" id="hm"></div><div class="date" id="date"></div></div>
@@ -445,7 +454,16 @@ function moonPhase(date) { var d = toDays(date), s = sunCoords(d), m = moonCoord
   return { f: (1 + Math.cos(inc)) / 2, p: 0.5 + 0.5 * inc * (ang < 0 ? -1 : 1) / Math.PI }; }
 function phaseName(p) { return ['Lună nouă', 'Semilună în creștere', 'Primul pătrar', 'Lună în creștere', 'Lună plină', 'Lună în descreștere', 'Ultimul pătrar', 'Semilună în descreștere'][Math.floor(p * 8 + 0.5) % 8]; }
 var sunNow, moonNow, phaseNow;
-function astro() { var d = new Date(); sunNow = bodyPos(d, false); moonNow = bodyPos(d, true); phaseNow = moonPhase(d); }
+function astro() { var d = new Date(); sunNow = bodyPos(d, false); moonNow = bodyPos(d, true); phaseNow = moonPhase(d); if (typeof applyDim === 'function') applyDim(); }
+// lumina dupa ora (tableta nu are senzor de lumina): zi = normal; dupa apus = putin mai intunecat; 23:00-07:00 = doar ceasul, slab
+var wakeUntil = 0, NIGHT_FROM = 23, NIGHT_TO = 7;
+function dimMode() { var h = new Date().getHours(), sleepH = h >= NIGHT_FROM || h < NIGHT_TO, dark = sleepH || (sunNow && sunNow.alt < 0);
+  if (Date.now() < wakeUntil) return dark ? 'dusk' : ''; return sleepH ? 'sleep' : (dark ? 'dusk' : ''); }
+function applyDim() { var m = dimMode(), h = document.documentElement, c = (' ' + h.className + ' ').replace(/ (dusk|sleep)(?= )/g, '').replace(/ +/g, ' ').trim();
+  if (h.className !== c + (m ? ' ' + m : '')) h.className = c + (m ? ' ' + m : ''); }
+function wakeUp() { var h = new Date().getHours(); if (h >= NIGHT_FROM || h < NIGHT_TO) { wakeUntil = Date.now() + 60000; applyDim(); setTimeout(applyDim, 60500); } }
+document.addEventListener('touchstart', wakeUp, true); document.addEventListener('mousedown', wakeUp, true);
+setInterval(applyDim, 30000);
 astro(); setInterval(astro, 60000);
 
 var WX = { cloud: 50, rain: 0, snow: 0, wind: 5, dir: 270, fog: false, storm: false, code: 2 };
@@ -1006,7 +1024,7 @@ setInterval(function () {
 draw(); schedule();
 // daca tableta a blocat pornirea automata a sunetului, prima atingere pe ecran o porneste
 document.addEventListener('click', function (e) { if (!playing || paused || e.target.closest && e.target.closest('#tap, #pill, #lib, #dock')) return;
-  if (!ytOn && player.paused) player.play(); if (ytOn && !ytStarted) { var p = playing.split(':'); play(p[0], +p[1]); } }, true);
+  if (!ytOn && player.paused && player.src) { var pr = player.play(); if (pr && pr.catch) pr.catch(function () {}); } if (ytOn && !ytStarted) { var p = playing.split(':'); play(p[0], +p[1]); } }, true);
 
 // ================= ECRAN COMPLET + ECRAN APRINS =================
 function keepAwake() { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function () {}, function () {}); }
@@ -1014,6 +1032,9 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 $('fsBtn').addEventListener('click', function () { var d = document.documentElement;
   if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen(); keepAwake(); });
 keepAwake();
+// deschisa ca aplicatie (de pe ecranul de start) = deja pe tot ecranul -> ascundem butonul (in Firefox pe Android ecranul complet strica atingerile)
+if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0 && !playing) location.reload(); }, 60000);
 </script>
 </body>
