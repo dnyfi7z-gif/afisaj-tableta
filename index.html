@@ -883,7 +883,7 @@ function checkBlocked() { clearTimeout(blockCheck); blockCheck = setTimeout(func
   if (!playing || paused) return showTap(false);
   showTap(ytOn ? !ytStarted : player.paused); }, 5000); }
 function playPause() {
-  if (!playing) { setQuiet(''); var k = lastKey || key(periodNow(), 0), p = k.split(':'); return play(p[0], +p[1]); }
+  if (!playing) { setQuiet(''); if (!lastKey) { var c0 = periodNow(); return play(c0, rndIdx(c0)); } var p = lastKey.split(':'); return play(p[0], +p[1]); }
   var it = itemOf(playing);
   if (!paused) { fadeOut(900, function () { paused = true; setQuiet(periodNow()); if (it.yt) ytCmd('pauseVideo'); else player.pause(); draw(); }); return; }
   paused = false; setQuiet('');
@@ -891,7 +891,13 @@ function playPause() {
   else { var p2 = playing.split(':'); return startItem(p2[0], +p2[1]); }   // radio: reia live, cu volumul crescand
   draw();
 }
-function next() { var k = playing || lastKey || key(periodNow(), 0), p = k.split(':'), n = MUSIC[p[0]].items.length; play(p[0], (+p[1] + 1) % n); }
+// ALEATOR: alege o piesa la intamplare din categorie, niciodata cea care canta acum si evitand ultimele ascultate
+var recent = {};
+function rndIdx(c) { var n = MUSIC[c].items.length, r = recent[c] || [], cur = playing && playing.split(':')[0] === c ? +playing.split(':')[1] : -1, ok = [];
+  for (var i = 0; i < n; i++) if (i !== cur && r.indexOf(i) < 0) ok.push(i);
+  if (!ok.length) { for (i = 0; i < n; i++) if (i !== cur) ok.push(i); r = []; }
+  var k = ok.length ? ok[Math.floor(Math.random() * ok.length)] : 0; r.push(k); if (r.length > Math.floor(n / 2)) r.shift(); recent[c] = r; return k; }
+function next() { var k = playing || lastKey || key(periodNow(), 0), c = k.split(':')[0]; play(c, rndIdx(c)); }
 function lost() { var it = itemOf(playing); if (!it || it.yt || paused) return; var p = playing; clearTimeout(retry);
   retry = setTimeout(function () { if (playing === p) { var q = p.split(':'); startItem(q[0], +q[1]); } }, 8000); }
 player.addEventListener('playing', function () { showTap(false); musicFadeIn(); });
@@ -959,7 +965,7 @@ function onClick(e) {
   if (act === 'pp') return playPause();
   if (act === 'autoplay') { autoOn = true; try { localStorage.setItem('auto', '1'); } catch (x) {} setQuiet(''); dockCat = null; closeDock();
     lastPeriod = periodNow(); var cur = playing ? playing.split(':')[0] : '';
-    if (cur !== lastPeriod || paused) play(lastPeriod, 0); else draw(); return; }   // inapoi la programul pe ore
+    play(lastPeriod, rndIdx(lastPeriod)); return; }   // la fiecare apasare: alta piesa, la intamplare   // inapoi la programul pe ore
   if (act === 'next') return next();
   // (fereastra cu imaginea clipului YouTube a fost scoasa: se aude doar sunetul, se vede doar sigla)
   if (act === 'rain') return toggleRain();
@@ -968,7 +974,7 @@ function onClick(e) {
   if (act === 'auto') { autoOn = !autoOn; try { localStorage.setItem('auto', autoOn ? '1' : '0'); } catch (x) {} if (autoOn) { lastPeriod = null; schedule(); } return draw(); }
 }
 $('pill').addEventListener('click', onClick); $('dock').addEventListener('click', onClick);
-$('tap').addEventListener('click', function () { showTap(false); var p = (playing || key(periodNow(), 0)).split(':'); play(p[0], +p[1]); }); $('lib').addEventListener('click', onClick);
+$('tap').addEventListener('click', function () { showTap(false); if (!playing) { var c1 = periodNow(); return play(c1, rndIdx(c1)); } var p = playing.split(':'); play(p[0], +p[1]); }); $('lib').addEventListener('click', onClick);
 // PROGRAM AUTOMAT: la fiecare schimbare de perioada (8:00, 12:00, apus, 23:00) porneste singura muzica potrivita.
 // Daca opresti tu muzica (pauza / temporizator), ramane liniste doar pana la urmatoarea perioada.
 var quiet = ''; try { quiet = localStorage.getItem('quiet') || ''; } catch (e) {}
@@ -976,9 +982,9 @@ function setQuiet(p) { quiet = p; try { localStorage.setItem('quiet', p); } catc
 function schedule() {
   var p = periodNow();
   if (quiet && quiet !== p) setQuiet('');
-  if (p !== lastPeriod) { lastPeriod = p; dockCat = null; if (autoOn && quiet !== p) play(p, 0); else draw(); return; }
+  if (p !== lastPeriod) { lastPeriod = p; dockCat = null; if (autoOn && quiet !== p) play(p, rndIdx(p)); else draw(); return; }
   // siguranta: daca programul e pornit si nu canta nimic (ex. clip sters), porneste muzica perioadei
-  if (autoOn && !quiet && !playing) play(p, 0);
+  if (autoOn && !quiet && !playing) play(p, rndIdx(p));
 }
 // YouTube: aflam cand s-a terminat clipul sau a dat eroare -> trecem singuri la urmatorul
 addEventListener('message', function (e) {
