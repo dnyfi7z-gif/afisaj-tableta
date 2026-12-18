@@ -388,9 +388,9 @@ var LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie
 $('fsBtn').innerHTML = UI.maximize; $('city').textContent = CITY;
 document.querySelector('.x').innerHTML = UI.x;
 
-// MOD USOR: porneste singur pe Android vechi (tableta) sau daca ceasul incepe sa intarzie; ?lite=1 / ?lite=0 il forteaza
+// MOD USOR = IMPLICIT PESTE TOT (fundal fix, fara animatii grele); ?lite=0 il opreste
 var LITE = (function () { var q = location.search.match(/lite=([01])/); try { if (q) localStorage.lite = q[1]; var v = localStorage.lite; } catch (e) {}
-  if (v === '1') return true; if (v === '0') return false; var m = navigator.userAgent.match(/Android (\d+)/); return !!(m && +m[1] < 9); })();
+  if (v === '1') return true; if (v === '0') return false; return true; })();   // owner: fundalul NU se mai misca deloc, pe niciun aparat (doar ?lite=0 il reporneste)
 var LITE_FORCED = /lite=0/.test(location.search) || (function () { try { return localStorage.lite === '0'; } catch (e) { return false; } })();
 function liteOn() { LITE = true; if (!/lite/.test(document.documentElement.className)) document.documentElement.className += ' lite';
   var im = document.querySelectorAll('img[src^="icons/"]'); for (var i = 0; i < im.length; i++) if (im[i].getAttribute('src').indexOf('icons/static/') < 0) im[i].src = im[i].getAttribute('src').replace('icons/', 'icons/static/');
