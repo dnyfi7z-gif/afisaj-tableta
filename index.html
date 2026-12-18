@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b1730">
+<title>Afișaj</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1730; }
+  body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #fff; font-feature-settings: 'tnum' 1, 'cv11' 1;
+         -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+         text-shadow: 0 .1vh .6vh rgba(0,0,0,.45); }
+  button { font-family: inherit; color: inherit; text-shadow: none; }
+
+  /* ---------- fundal ---------- */
+  #bg0 { position: fixed; inset: 0; z-index: 0; background: linear-gradient(#0b1730, #1d2b4a 60%, #2a2f45); }
+  .photo { position: fixed; top: -3%; left: -3%; width: 106%; height: 106%; z-index: 0; background: 50% 100% / auto 100% no-repeat;
+           opacity: 0; transition: opacity 3s ease; animation: kb 25s ease-in-out infinite alternate; }
+  .photo.on { opacity: 1; }
+  .photo .sky { position: absolute; inset: 0; background: inherit;
+                -webkit-mask-image: linear-gradient(#000 0%, #000 42%, transparent 60%); mask-image: linear-gradient(#000 0%, #000 42%, transparent 60%);
+                animation: drift 16s ease-in-out infinite alternate; transform-origin: 50% 0; }
+  @keyframes drift { from { transform: translateX(4%) scale(1.12); } to { transform: translateX(-6%) scale(1.12); } }
+  /* efect auriu care trece peste text */
+  .gold { background: linear-gradient(90deg, #fff 0%, #ffd98a 25%, #fff 50%, #fff 100%); background-size: 300% 100%;
+          -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; text-shadow: none; }
+  @keyframes kb { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.05) translate(-1%, -.6%); } }
+  #fx { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  #shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,.38), rgba(0,0,0,0) 26%, rgba(0,0,0,0) 72%, rgba(0,0,0,.38)),
+                linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 74%, rgba(0,0,0,.5)); }
+
+  /* ---------- sus: ceas + player mic ---------- */
+  @font-face { font-family: 'Outfit'; src: url('fonts/Outfit-latinext.woff2') format('woff2'); font-weight: 100 800;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Outfit'; src: url('fonts/Outfit-latin.woff2') format('woff2'); font-weight: 100 800;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  .top { position: fixed; z-index: 3; top: 1.2vh; left: 2vw; right: 2vw; display: flex; align-items: flex-start; }
+  .clockbox { flex: 1; font-family: 'Outfit', 'Inter', sans-serif; }
+  .clock { font-size: 11vh; font-weight: 200; letter-spacing: -.2vh; display: flex; align-items: baseline; line-height: 1; perspective: 40vh; }
+  .clock .dg { display: inline-block; position: relative; }
+  .clock .dg.flip { animation: flip .8s cubic-bezier(.3,1.4,.5,1); transform-origin: 50% 60%; }
+  @keyframes flip { 0% { transform: rotateX(90deg); opacity: 0; filter: blur(.4vh); } 60% { opacity: 1; filter: none; } 100% { transform: none; } }
+  .clock .col { animation: blink 2s ease-in-out infinite; padding: 0 .4vh; transform: translateY(-.8vh); display: inline-block; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+  .clock .sec { font-size: 3.6vh; font-weight: 400; margin-left: 1.2vh; opacity: .75; display: inline-block; min-width: 4.6vh; }
+  .clock .sec.tk { animation: sec .45s ease-out; }
+  @keyframes sec { from { transform: translateY(-1.2vh); opacity: 0; } to { transform: none; opacity: .75; } }
+  .date { font-size: 3.2vh; font-weight: 300; margin-top: .2vh; letter-spacing: .05vh; }
+  .date .dn { font-weight: 600; background: linear-gradient(90deg, #fff 0%, #ffd98a 25%, #fff 50%, #fff 100%); background-size: 300% 100%;
+              -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; text-shadow: none; }
+  @keyframes shine { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+  .date.chg { animation: dfade 1.2s ease; }
+  @keyframes dfade { from { opacity: 0; transform: translateX(-1vw); } to { opacity: 1; transform: none; } }
+  .fs { background: none; border: 0; width: 4.4vh; height: 4.4vh; opacity: .7; cursor: pointer; margin: 1.2vh 0 0 .8vw; }
+  .fs svg { width: 2.4vh; height: 2.4vh; }
+
+  /* player de muzica, sus-dreapta */
+  .pill { display: flex; align-items: center; gap: .8vw; height: 8vh; padding: 0 1vw 0 .8vh; border-radius: 4vh; margin-top: .8vh;
+          background: rgba(10,14,26,.55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+          border: 1px solid rgba(255,255,255,.2); text-shadow: none; box-shadow: 0 .6vh 2.4vh rgba(0,0,0,.3); }
+  .pill .src { width: 6.4vh; height: 6.4vh; border-radius: 3.2vh; flex: none; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+  .pill .src img { width: 100%; height: 100%; object-fit: cover; }
+  .pill .src svg { width: 4.2vh; height: 4.2vh; }
+  .pill .txt { cursor: pointer; min-width: 13vw; max-width: 19vw; line-height: 1.25; }
+  .pill .t0 { font-size: 1.25vh; font-weight: 700; letter-spacing: .15vh; text-transform: uppercase; color: #7fd0ff; }
+  .pill .t1 { font-size: 2.1vh; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pill .t2 { font-size: 1.45vh; opacity: .7; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pb { background: rgba(255,255,255,.1); border: 0; width: 5.4vh; height: 5.4vh; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .pb svg { width: 2.7vh; height: 2.7vh; }
+  .pb.main { background: #fff; color: #0b1730; width: 6vh; height: 6vh; }
+  .pill input { width: 8vw; accent-color: #fff; }
+  .tap { position: fixed; z-index: 7; left: 50%; bottom: 16vh; transform: translateX(-50%); display: none; align-items: center; gap: 1vw;
+         background: #fff; color: #0b1730; border: 0; border-radius: 4vh; padding: 1.6vh 2.4vw; font: 700 2.4vh 'Inter', sans-serif; cursor: pointer;
+         box-shadow: 0 1vh 4vh rgba(0,0,0,.45); animation: pulse 2s ease-in-out infinite; text-shadow: none; }
+  .tap svg { width: 3vh; height: 3vh; }
+  .tap.show { display: flex; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.6), 0 1vh 4vh rgba(0,0,0,.45); } 50% { box-shadow: 0 0 0 1.6vh rgba(255,255,255,0), 0 1vh 4vh rgba(0,0,0,.45); } }
+  .eq { display: inline-flex; align-items: flex-end; gap: .25vh; height: 1.8vh; flex: none; }
+  .eq i { width: .45vh; background: #7fd0ff; border-radius: .2vh; height: 30%; animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.4s; } .eq i:nth-child(3) { animation-delay: -.7s; }
+  @keyframes eq { 0%,100% { height: 25%; } 50% { height: 100%; } }
+  .eq.off i { animation: none; height: 20%; background: rgba(255,255,255,.4); }
+
+  /* ---------- centru: temperatura mare ---------- */
+  .hero { position: fixed; z-index: 2; left: 22vw; right: 26vw; top: 15vh; text-align: center; line-height: 1.1; }
+  .hero .city { font-size: 3vh; font-weight: 500; }
+  .hero .temp { font-size: 23vh; font-weight: 200; letter-spacing: -.8vh; line-height: .95; margin-left: 3vh; }
+  .hero .cond { font-size: 3.1vh; font-weight: 500; }
+  .hero .hl { font-size: 2.5vh; font-weight: 500; margin-top: .5vh; }
+  .hero .more { font-size: 1.9vh; opacity: .85; margin-top: .9vh; }
+  .warr { display: inline-block; width: 1.8vh; height: 1.8vh; vertical-align: -.25vh; transition: transform 2s ease; }
+
+  /* ---------- stanga: widgeturi mici, fara chenar ---------- */
+  .left { position: fixed; z-index: 2; left: 2.2vw; top: 19vh; bottom: 17vh; width: 18vw; display: flex; flex-direction: column; justify-content: space-between; }
+  .wt { font-size: 1.3vh; font-weight: 700; letter-spacing: .12vh; text-transform: uppercase; opacity: .7; margin-bottom: .4vh; }
+  .wbig { font-size: 3.2vh; font-weight: 300; }
+  .wlab { font-size: 1.9vh; font-weight: 600; margin-left: .5vw; }
+  .wsub { font-size: 1.45vh; opacity: .85; line-height: 1.35; }
+  .uvbar { height: .55vh; border-radius: .3vh; margin: .6vh 0 .5vh; position: relative;
+           background: linear-gradient(90deg, #3ea72d 0%, #a6d030 18%, #fff300 30%, #f8b500 50%, #f18b00 60%, #e53210 76%, #b567a4 100%); }
+  .uvbar b { position: absolute; top: 50%; width: 1.2vh; height: 1.2vh; margin: -.6vh 0 0 -.6vh; border-radius: 50%; background: #fff;
+             box-shadow: 0 0 0 .25vh rgba(0,0,0,.3), 0 0 1vh rgba(255,255,255,.9); transition: left 1.8s cubic-bezier(.2,.8,.2,1); left: 0; }
+  .sunsvg { display: block; width: 100%; height: 5vh; overflow: visible; }
+  .row { display: flex; align-items: center; gap: .7vw; }
+  .row2 { display: flex; justify-content: space-between; font-size: 1.6vh; font-weight: 600; }
+  .row2 span { display: flex; align-items: center; gap: .2vw; } .row2 img { width: 2.4vh; height: 2.4vh; }
+  #moonCv { width: 8vh; height: 8vh; flex: none; }
+  .baro { width: 11vh; height: 6.5vh; flex: none; }
+  .needle { transition: transform 2.2s cubic-bezier(.2,.8,.2,1); transform-origin: 100px 100px; }
+
+  /* ---------- dreapta: aer & alergii ---------- */
+  .right { position: fixed; z-index: 2; right: 2.2vw; top: 13vh; width: 21vw; }
+  .ring { width: 8.5vh; height: 8.5vh; flex: none; }
+  .ring circle { transition: stroke-dashoffset 1.8s ease; }
+  .pol { display: flex; align-items: center; font-size: 1.5vh; margin: .45vh 0; font-weight: 500; }
+  .pol .nm { width: 38%; } .pol .lv { width: 32%; text-align: right; font-size: 1.45vh; opacity: .9; }
+  .pbar { flex: 1; height: .5vh; background: rgba(255,255,255,.22); border-radius: .3vh; margin: 0 .5vw; overflow: hidden; }
+  .main { font-size: 1.5vh; line-height: 1.35; margin-top: .9vh; padding: .7vh .7vw; border-radius: 1.2vh; background: rgba(0,0,0,.22); }
+  .main b { font-size: 1.75vh; } .main .tag { display: inline-block; font-size: 1.2vh; font-weight: 700; padding: .1vh .5vw; border-radius: .8vh; margin-left: .3vw; color: #111; text-shadow: none; vertical-align: .15vh; }
+  .pol.first .nm { font-weight: 700; }
+  .pbar i { display: block; height: 100%; width: 0; border-radius: .3vh; transition: width 1.6s ease; }
+
+  /* ---------- bara de muzica: o atingere = porneste ---------- */
+  .dock { position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); top: 53vh; max-width: 52vw; display: flex; flex-direction: column; align-items: center; gap: .6vh;
+          padding: 1vh 1vw; border-radius: 3.2vh; background: rgba(10,14,26,.45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+          border: 1px solid rgba(255,255,255,.14); text-shadow: none; }
+  .pers { display: flex; gap: 1.1vw; flex: none; padding-bottom: 2.4vh; }
+  .dock.open .pers { border-bottom: 1px solid rgba(255,255,255,.18); padding-bottom: 2.6vh; }
+  .per { opacity: .85; }
+  .per { width: 7vh; height: 7vh; border-radius: 50%; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+         opacity: .75; transition: transform .25s, opacity .25s, box-shadow .25s; position: relative; }
+  .per svg { width: 3.4vh; height: 3.4vh; color: #fff; }
+  .per.sel { opacity: 1; transform: scale(1.1); box-shadow: 0 0 0 .35vh #fff; }
+  .per.auto { background: linear-gradient(135deg, #3b82c4, #7fd0ff); }
+  .pers .sep { width: 1px; align-self: stretch; margin: .5vh .2vw 0; background: rgba(255,255,255,.25); }
+  .per .lb { position: absolute; bottom: -2.3vh; left: 50%; transform: translateX(-50%); font-size: 1.35vh; font-weight: 600; white-space: nowrap; opacity: .85; text-shadow: 0 .1vh .4vh rgba(0,0,0,.6); }
+  .per.sel .lb { opacity: 1; font-weight: 800; bottom: -2.6vh; }
+  .sts { display: none; gap: .5vh .5vw; flex-wrap: wrap; justify-content: center; max-width: 50vw; overflow: visible; overflow-y: hidden; scrollbar-width: none; }
+  .dock.open .sts { display: flex; animation: unfold .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes unfold { from { opacity: 0; transform: translateY(-1vh); } to { opacity: 1; transform: none; } }
+  .st { flex: none; width: 11.6vw; display: flex; align-items: center; gap: .45vw; height: 4.8vh; padding: 0 .5vw 0 .4vh; border-radius: 2.4vh;
+        background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); cursor: pointer; text-align: left; }
+  .st .lg { width: 3.8vh; height: 3.8vh; border-radius: 50%; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.3); }
+  .st .lg img { width: 100%; height: 100%; object-fit: cover; } .st .lg svg { width: 2.7vh; height: 2.7vh; }
+  .st b { display: block; font-size: 1.15vh; line-height: 1.15; max-height: 2.7vh; overflow: hidden; }
+  .st small { display: block; font-size: .95vh; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st > span:nth-child(2) { min-width: 0; overflow: hidden; }
+  .st.on { background: #fff; color: #0b1730; } .st.on .eq i { background: #0b1730; }
+  .st .eq { margin-left: auto; }
+
+  .ambbox { position: fixed; z-index: 2; right: 2.2vw; width: 21vw; bottom: 15vh; }
+  .amb { display: grid; grid-template-columns: repeat(6, 1fr); gap: .9vh .2vw; margin-top: .6vh; text-shadow: none; }
+  .ai { text-align: center; cursor: pointer; }
+  .ab { width: 4.4vh; height: 4.4vh; margin: 0 auto; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: background .3s, transform .3s; }
+  .ab svg { width: 2.3vh; height: 2.3vh; }
+  .ai.on .ab { background: #7fd0ff; color: #0b1730; transform: scale(1.08); animation: ambp 2.4s ease-in-out infinite; }
+  @keyframes ambp { 0%,100% { box-shadow: 0 0 0 0 rgba(127,208,255,.6); } 50% { box-shadow: 0 0 0 .8vh rgba(127,208,255,0); } }
+  .al { font-size: 1.05vh; font-weight: 600; margin-top: .35vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 .1vh .4vh rgba(0,0,0,.6); }
+  .ai.on .al { color: #7fd0ff; }
+
+  /* ---------- jos: banda cu orele, pe latime ---------- */
+  .strip { position: fixed; z-index: 2; left: 2vw; right: 2vw; bottom: 2vh; height: 11vh; display: flex; align-items: center; }
+  .strip .hrs, .strip .days { display: flex; align-items: center; }
+  .strip .hrs { flex: 1.9; justify-content: space-between; }
+  .strip .days { flex: 1; justify-content: space-around; border-left: 1px solid rgba(255,255,255,.3); margin-left: 1.5vw; padding-left: 1vw; }
+  .hr, .dy { text-align: center; font-size: 1.85vh; font-weight: 600; opacity: 0; transform: translateY(.6vh); transition: opacity .5s, transform .5s; }
+  .hr.in, .dy.in { opacity: 1; transform: none; }
+  .hr .h, .dy .h { font-size: 1.45vh; font-weight: 500; opacity: .8; }
+  .hr img, .dy img { width: 3.6vh; height: 3.6vh; display: block; margin: .2vh auto; }
+  .dy .lo { opacity: .65; font-weight: 500; }
+  .credit { position: fixed; z-index: 2; right: 1vw; bottom: .3vh; font-size: 1.05vh; opacity: .45; }
+
+  /* ---------- biblioteca de muzica (se deschide la atingere) ---------- */
+  .lib { position: fixed; z-index: 8; inset: 0; background: rgba(0,0,0,.35); display: none; text-shadow: none; }
+  .lib.open { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .sheet { position: absolute; left: 5vw; right: 5vw; top: 6vh; bottom: 6vh; border-radius: 3vh; display: grid;
+           grid-template-columns: 26% 1fr; grid-template-rows: auto 1fr auto; overflow: hidden;
+           background: rgba(16,20,32,.78); -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
+           border: 1px solid rgba(255,255,255,.12); box-shadow: 0 2vh 6vh rgba(0,0,0,.5); animation: up .3s cubic-bezier(.2,.8,.2,1); }
+  @keyframes up { from { transform: translateY(4vh); } to { transform: none; } }
+  .sh-h { grid-column: 1 / span 2; display: flex; align-items: center; padding: 2vh 2vw 1vh; }
+  .sh-h h2 { font-size: 3vh; font-weight: 700; flex: 1; }
+  .x { background: rgba(255,255,255,.12); border: 0; width: 5vh; height: 5vh; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .x svg { width: 2.6vh; height: 2.6vh; }
+  .cats { padding: 0 1vw 1vh 1.6vw; overflow: auto; }
+  .cat { display: flex; align-items: center; gap: 1vw; width: 100%; text-align: left; background: none; border: 0; border-radius: 1.8vh;
+         padding: 1.2vh 1vw; cursor: pointer; margin-bottom: .5vh; }
+  .cat .ci { width: 5vh; height: 5vh; border-radius: 1.4vh; flex: none; display: flex; align-items: center; justify-content: center; }
+  .cat .ci svg { width: 2.8vh; height: 2.8vh; color: #fff; }
+  .cat b { display: block; font-size: 2.1vh; } .cat small { display: block; font-size: 1.45vh; opacity: .6; margin-top: .2vh; }
+  .cat.sel { background: rgba(255,255,255,.14); }
+  .cat .now { font-size: 1.2vh; font-weight: 700; background: #7fd0ff; color: #0b1730; border-radius: 1vh; padding: .2vh .6vw; margin-left: auto; }
+  .tiles { padding: 0 2vw 1vh 1vw; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh 1vw; align-content: start; }
+  .tile { display: flex; align-items: center; gap: 1vw; text-align: left; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08);
+          border-radius: 1.8vh; padding: 1.2vh 1vw; cursor: pointer; min-height: 9vh; }
+  .tile .lg { width: 6vh; height: 6vh; border-radius: 1.3vh; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.25); }
+  .tile .lg img { width: 100%; height: 100%; object-fit: cover; } .tile .lg svg { width: 4.4vh; height: 4.4vh; }
+  .tile b { display: block; font-size: 2vh; } .tile small { display: block; font-size: 1.5vh; opacity: .6; margin-top: .3vh; }
+  .tile .eq { margin-left: auto; }
+  .tile.on { background: #fff; color: #0b1730; } .tile.on small { opacity: .7; } .tile.on .eq i { background: #0b1730; }
+  .sh-f { grid-column: 1 / span 2; display: flex; align-items: center; gap: 1vw; padding: 1.4vh 2vw; border-top: 1px solid rgba(255,255,255,.1); }
+  .opt { display: flex; align-items: center; gap: .6vw; background: rgba(255,255,255,.1); border: 0; border-radius: 1.6vh; padding: 1vh 1vw; cursor: pointer; font-size: 1.75vh; font-weight: 600; }
+  .opt svg { width: 2.3vh; height: 2.3vh; } .opt small { font-weight: 500; opacity: .7; font-size: 1.4vh; }
+  .opt.on { background: #7fd0ff; color: #0b1730; }
+  .sh-f .sp { flex: 1; }
+  .sh-f input { width: 16vw; accent-color: #7fd0ff; }
+
+  /* YouTube: doar sunetul; playerul e ascuns, apare mic doar daca atingi sigla */
+  .yt { position: fixed; z-index: 0; right: 0; bottom: 0; width: 240px; height: 135px; opacity: 0; pointer-events: none; overflow: hidden; }
+  .yt.peek-scos { z-index: 6; top: 9vh; right: 2vw; bottom: auto; width: 20vw; height: 11.25vw; opacity: 1; pointer-events: auto; border-radius: 1.4vh; box-shadow: 0 1vh 3vh rgba(0,0,0,.5); }
+  #ytBox, #ytBox iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<div id="bg0"></div><div class="photo" id="ph0"></div><div class="photo" id="ph1"></div>
+<canvas id="fx"></canvas>
+<div id="shade"></div>
+
+<div class="top">
+  <div class="clockbox"><div class="clock" id="hm"></div><div class="date" id="date"></div></div>
+  <div class="pill" id="pill"></div>
+  <button class="fs" id="fsBtn" title="Ecran complet"></button>
+</div>
+
+<div class="hero">
+  <div class="city"><span class="gold" id="city"></span></div>
+  <div class="temp"><span id="temp">--</span>°</div>
+  <div class="cond" id="cond">Se încarcă vremea…</div>
+  <div class="hl" id="hl"></div>
+  <div class="more" id="more"></div>
+</div>
+
+<div class="left">
+  <div>
+    <div class="wt">Indice UV</div>
+    <div><span class="wbig" id="uvN">-</span><span class="wlab" id="uvL"></span></div>
+    <div class="uvbar"><b id="uvDot"></b></div>
+    <div class="wsub" id="uvT"></div>
+  </div>
+  <div>
+    <div class="wt">Răsărit · Apus</div>
+    <svg class="sunsvg" id="sunSvg" viewBox="0 0 200 60" preserveAspectRatio="none"></svg>
+    <div class="row2"><span><img src="icons/sunrise.svg" alt=""><span id="srT">--:--</span></span><span><span id="ssT">--:--</span><img src="icons/sunset.svg" alt=""></span></div>
+    <div class="wsub" id="dayLen"></div>
+  </div>
+  <div>
+    <div class="wt">Luna</div>
+    <div class="row"><canvas id="moonCv" width="200" height="200"></canvas>
+      <div><div style="font-size:1.9vh;font-weight:600" id="mnName"></div><div class="wsub" id="mnTxt"></div></div></div>
+  </div>
+  <div>
+    <div class="wt">Presiune</div>
+    <div class="row"><svg class="baro" id="baro" viewBox="0 0 200 112"></svg>
+      <div><div style="font-size:2.2vh;font-weight:600" id="prV">—</div><div class="wsub" id="prT"></div></div></div>
+    <div class="wsub" id="prTxt" style="margin-top:.3vh"></div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="wt">Aer &amp; alergii</div>
+  <div class="row">
+    <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>
+      <circle id="aqRing" cx="50" cy="50" r="42" fill="none" stroke="#50ccaa" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/>
+      <text id="aqN" x="50" y="59" text-anchor="middle" fill="#fff" font-size="28" font-weight="300" font-family="Inter">-</text></svg>
+    <div><div style="font-size:2.1vh;font-weight:600" id="aqL">Se încarcă…</div><div class="wsub" id="aqPM"></div></div>
+  </div>
+  <div class="main" id="aqMain"></div>
+  <div class="wt" style="margin-top:1.1vh">Poluanți</div>
+  <div id="polut"></div>
+  <div class="wt" style="margin-top:1.1vh">Polen</div>
+  <div class="main" id="alMain"></div>
+  <div id="pollen"></div>
+  <div class="wsub" id="aqTip" style="margin-top:.6vh"></div>
+</div>
+<div class="ambbox">
+  <div class="wt">Sunete de ambianță <span style="opacity:.6;font-weight:500;text-transform:none;letter-spacing:0">· se pot combina cu muzica</span></div>
+  <div class="amb" id="amb"></div>
+</div>
+
+<div class="dock" id="dock"><div class="pers" id="pers"></div><div class="sts" id="sts"></div></div>
+<div class="strip"><div class="hrs" id="hrs"></div><div class="days" id="days"></div></div>
+<div class="credit">Date: Open-Meteo · CAMS · Luna: G. Revera, CC BY-SA</div>
+
+<div class="lib" id="lib">
+  <div class="sheet">
+    <div class="sh-h"><h2>Muzică</h2><button class="x" data-act="close"></button></div>
+    <div class="cats" id="cats"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="sh-f" id="foot"></div>
+  </div>
+</div>
+
+<button class="tap" id="tap"></button>
+<div class="yt" id="yt"><div id="ytBox"></div></div>
+<audio id="player" preload="none"></audio>
+<script src="lib/hls.light.min.js"></script>
+
+<script>
+// ================= SETARI =================
+var CITY = 'Străulești, București', LAT = 44.4945, LON = 26.0105;   // Sector 1, zona Straulesti (vremea, aerul si polenul sunt luate pentru acest punct)
+// MUZICA. yt = clip YouTube (ID), url = post audio non-stop. „non-stop” = transmisie continua, nu se termina niciodata.
+// Daca un clip YouTube arata "Video unavailable", a fost sters/repornit -> se inlocuieste ID-ul.
+var MUSIC = {
+  dimineata: { name: 'Dimineață', ic: 'coffee', items: [
+    { name: 'Jazz la cafenea',       h: '8 ore',    yt: 'c18WZZa4KIA' },
+    { name: 'Jazz de dimineață',     h: '12 ore',   yt: 'BgREDk74HwI' },
+    { name: 'Cafenea de vară',       h: '8 ore',    yt: 'YTDqU4R07Zc' },
+    { name: 'Bossa nova la cafea',   h: '12 ore',   yt: 'G6gRMc6v0mI' },
+    { name: 'Bossa nova (radio)',    h: 'non-stop', url: 'https://ice1.somafm.com/bossa-128-mp3' },
+    { name: 'Radio relaxant',        h: 'non-stop', url: 'https://stream.radioparadise.com/mellow-128' }
+  ]},
+  zi: { name: 'Zi', ic: 'sun', items: [
+    { name: 'Jazz cald în casă',     h: '12 ore',   yt: 'gecjGc2fblg' },
+    { name: 'Pian liniștit',         h: 'non-stop', yt: 'N0snMcR6aaA' },
+    { name: 'Muzică clasică',        h: 'non-stop', yt: 'jXAEIWcGXwE' },
+    { name: 'Ritmuri calme (lofi)',  h: 'non-stop', yt: 'rFZHOHl-L8A' },
+    { name: 'Electronic relaxant',   h: 'non-stop', url: 'https://ice1.somafm.com/groovesalad-128-mp3' },
+    { name: 'Lounge clasic (radio)', h: 'non-stop', url: 'https://ice1.somafm.com/illstreet-128-mp3' }
+  ]},
+  seara: { name: 'Seară', ic: 'sunset', items: [
+    { name: 'Saxofon relaxant',      h: '10 ore',   yt: '2dSgVXqZ4xk' },
+    { name: 'Jazz romantic, șemineu', h: '12 ore',  yt: 'rJ8aG3Y-Kv0' },
+    { name: 'Saxofon & soul R&B',    h: '11 ore',   yt: '1cDrMKQd9Xs' },
+    { name: 'Lounge de seară',       h: '8 ore',    yt: 'dxkdChX-ykc' },
+    { name: 'Lounge retro',          h: 'non-stop', url: 'https://ice1.somafm.com/secretagent-128-mp3' },
+    { name: 'Voci catifelate',       h: 'non-stop', url: 'https://ice1.somafm.com/lush-128-mp3' }
+  ]},
+  noapte: { name: 'Noapte', ic: 'moon', items: [
+    { name: 'Clasică pentru somn',   h: '8 ore',    yt: 'fl6IXaxHG-E' },
+    { name: 'Jazz de noapte, ploaie', h: '12 ore',  yt: '7dRB6R57pkg' },
+    { name: 'Saxofon, ecran negru',  h: '8 ore',    yt: 'sFflZWVCNCo' },
+    { name: 'Ambient de somn',       h: 'non-stop', yt: 'xORCbIptqcc' },
+    { name: 'Ambient profund',       h: 'non-stop', url: 'https://ice2.somafm.com/dronezone-128-mp3' },
+    { name: 'Ambient spațial',       h: 'non-stop', url: 'https://ice4.somafm.com/deepspaceone-128-mp3' }
+  ]},
+  hot: { name: 'Hot night', ic: 'flame', items: [
+    { name: 'Muzică senzuală',       h: '8 ore',    yt: 'sqbWURf5zrE' },
+    { name: 'R&B senzual & lounge',  h: '4,5 ore',  yt: 'Lg1HW_Xwp74' },
+    { name: 'R&B de miezul nopții',  h: '3 ore',    yt: '0GBV_lnWoB8' },
+    { name: 'Noapte romantică',      h: '3 ore',    yt: 'z2i3OjeIwjA' },
+    { name: 'Dormitor, senzual',     h: '3 ore',    yt: 'pqi9-ETs4l4' },
+    { name: 'Instrumental pentru doi', h: '6 ore',  yt: 'MAvHJCModP0' },
+    { name: 'Voci catifelate',       h: 'non-stop', url: 'https://ice1.somafm.com/lush-128-mp3' }
+  ]},
+  radio: { name: 'Radio', ic: 'radio', items: [
+    { name: 'Pro FM',    url: 'https://edge126.rcs-rds.ro/profm/profm.mp3' },
+    { name: 'Digi FM',   url: 'https://edge76.rcs-rds.ro/digifm/digifm.mp3' },
+    { name: 'Kiss FM',   url: 'https://live.kissfm.ro/kissfm.aacp' },
+    { name: 'Magic FM',  url: 'https://live.magicfm.ro/magicfm.aacp' },
+    { name: 'Europa FM', url: 'https://astreaming.edi.ro:8443/EuropaFM_aac' },
+    { name: 'Radio Trinitas', url: 'https://live.radiotrinitas.ro:8003/stream' },
+    { name: 'Radio ZU',  url: 'https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8' }
+  ]}
+};
+// PROGRAM AUTOMAT: muzica ruleaza continuu si se schimba singura pe perioade.
+// Seara incepe la APUS (calculat zilnic: iarna ~16:40, vara ~20:30). Poti alege oricand altceva;
+// alegerea ta ramane pana la urmatoarea perioada, apoi programul preia din nou.
+var PROGRAM = [ { from: 8, cat: 'dimineata' }, { from: 12, cat: 'zi' }, { from: 'apus', cat: 'seara' }, { from: 23, cat: 'noapte' } ];
+
+var CAT_INFO = { dimineata: ['Cafea, jazz liniștit', '#c98a4b'], zi: ['Fundal calm în casă', '#e0a92e'], seara: ['Saxofon, lounge', '#d4664a'],
+                 noapte: ['Somn, ambient', '#4b5fc9'], hot: ['Senzual, pentru doi', '#c43b5e'], radio: ['Posturi românești', '#3a9d8f'] };
+// ==========================================
+var UI = {"maximize": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" /> </svg>", "coffee": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10 2v2\" /> <path d=\"M14 2v2\" /> <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /> <path d=\"M6 2v2\" /> </svg>", "sun": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" /> </svg>", "sunset": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 9V3\" /> <path d=\"m15 6-3 3-3-3\" /> <path d=\"M16 17a4 4 0 0 0-8 0\" /> <path d=\"m19.07 9.93-1.41 1.41\" /> <path d=\"M2 17h2\" /> <path d=\"M20 17h2\" /> <path d=\"M22 21H2\" /> <path d=\"m4.93 9.93 1.41 1.41\" /> </svg>", "moon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" /> </svg>", "flame": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" /> </svg>", "radio": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16.247 7.761a6 6 0 0 1 0 8.478\" /> <path d=\"M19.075 4.933a10 10 0 0 1 0 14.134\" /> <path d=\"M4.925 19.067a10 10 0 0 1 0-14.134\" /> <path d=\"M7.753 16.239a6 6 0 0 1 0-8.478\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> </svg>", "cloudRain": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" /> </svg>", "timer": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" /> </svg>", "square": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /> </svg>", "volume2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" /> </svg>", "volumeX": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\" /> <path d=\"m16.5 14.5 5-5\" /> <path d=\"m16.5 9.5 5 5\" /> </svg>", "calendarClock": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16 2v3\" /> <path d=\"M17 15.5v1.7l1 .625\" /> <path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\" /> <path d=\"M3 9h9.873\" /> <path d=\"M8 2v3\" /> <circle cx=\"17\" cy=\"17\" r=\"5\" /> </svg>", "play": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" /> </svg>", "pause": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /> <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /> </svg>", "skipForward": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M21 4v16\" /> <path d=\"M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\" /> </svg>", "listMusic": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16 5H3\" /> <path d=\"M11 12H3\" /> <path d=\"M11 19H3\" /> <path d=\"M21 16V5\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /> </svg>", "x": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /> </svg>", "cloudDrizzle": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M8 19v1\" /> <path d=\"M8 14v1\" /> <path d=\"M16 19v1\" /> <path d=\"M16 14v1\" /> <path d=\"M12 21v1\" /> <path d=\"M12 16v1\" /> </svg>", "appWindow": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" /> <path d=\"M14 4v4\" /> <path d=\"M18 4v4\" /> <path d=\"M2 8h20\" /> </svg>", "leaf": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20\" /> <path d=\"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13\" /> </svg>", "tent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M3.5 21 14 3\" /> <path d=\"M20.5 21 10 3\" /> <path d=\"M15.5 21 12 15l-3.5 6\" /> <path d=\"M2 21h20\" /> </svg>", "car": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /> <circle cx=\"7\" cy=\"17\" r=\"2\" /> <path d=\"M9 17h6\" /> <circle cx=\"17\" cy=\"17\" r=\"2\" /> </svg>", "waves": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" /> </svg>", "cloudLightning": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973\" /> <path d=\"m13 12-3 5h4l-3 5\" /> </svg>", "bird": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16 7h.01\" /> <path d=\"M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20\" /> <path d=\"m20 7 2 .5-2 .5\" /> <path d=\"M10 18v3\" /> <path d=\"M14 17.75V21\" /> <path d=\"M7 18a6 6 0 0 0 3.84-10.61\" /> </svg>", "droplets": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05\" /> <path d=\"M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\" /> </svg>"};
+function $(id) { return document.getElementById(id); }
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+var ZILE = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'], ZS = ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'];
+var LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+$('fsBtn').innerHTML = UI.maximize; $('city').textContent = CITY;
+document.querySelector('.x').innerHTML = UI.x;
+
+// ceas mare (font Outfit): cifrele se intorc cand se schimba, punctele pulseaza, secundele curg
+var lastHM = '', lastDate = '';
+function tick() {
+  var d = new Date(), s = pad(d.getHours()) + pad(d.getMinutes()), h = '';
+  if (s !== lastHM) {
+    for (var i = 0; i < 4; i++) { if (i === 2) h += '<span class="col">:</span>';
+      h += '<span class="dg' + (lastHM && s[i] !== lastHM[i] ? ' flip' : '') + '">' + s[i] + '</span>'; }
+    $('hm').innerHTML = h + '<span class="sec" id="sec"></span>'; lastHM = s; }
+  var se = $('sec'); se.textContent = pad(d.getSeconds()); se.className = 'sec'; void se.offsetWidth; se.className = 'sec tk';
+  var ds = '<span class="dn">' + ZILE[d.getDay()] + '</span>, ' + d.getDate() + ' ' + LUNI[d.getMonth()] + ' ' + d.getFullYear();
+  if (ds !== lastDate) { $('date').innerHTML = ds; $('date').className = 'date' + (lastDate ? ' chg' : ''); lastDate = ds; }
+}
+tick(); setInterval(tick, 1000);
+
+var shown = {};
+function anim(id, to, dec) {
+  var from = shown[id] === undefined ? to : shown[id], t0 = Date.now(); shown[id] = to;
+  (function st() { var k = clamp((Date.now() - t0) / 1300, 0, 1); k = 1 - Math.pow(1 - k, 3);
+    var v = from + (to - from) * k; $(id).textContent = dec ? v.toFixed(dec).replace('.', ',') : Math.round(v); if (k < 1) setTimeout(st, 40); })();
+}
+
+// ================= ASTRONOMIE =================
+var RAD = Math.PI / 180, DAYMS = 86400000, J1970 = 2440588, J2000 = 2451545, OBL = RAD * 23.4397;
+function toDays(date) { return date.valueOf() / DAYMS - 0.5 + J1970 - J2000; }
+function ra(l, b) { return Math.atan2(Math.sin(l) * Math.cos(OBL) - Math.tan(b) * Math.sin(OBL), Math.cos(l)); }
+function dec(l, b) { return Math.asin(Math.sin(b) * Math.cos(OBL) + Math.cos(b) * Math.sin(OBL) * Math.sin(l)); }
+function azi(H, phi, d) { return Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(d) * Math.cos(phi)); }
+function alti(H, phi, d) { return Math.asin(Math.sin(phi) * Math.sin(d) + Math.cos(phi) * Math.cos(d) * Math.cos(H)); }
+function sidereal(d, lw) { return RAD * (280.16 + 360.9856235 * d) - lw; }
+function sunCoords(d) { var M = RAD * (357.5291 + 0.98560028 * d);
+  var L = M + RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) + RAD * 102.9372 + Math.PI;
+  return { dec: dec(L, 0), ra: ra(L, 0) }; }
+function moonCoords(d) { var L = RAD * (218.316 + 13.176396 * d), M = RAD * (134.963 + 13.064993 * d), F = RAD * (93.272 + 13.229350 * d);
+  var l = L + RAD * 6.289 * Math.sin(M), b = RAD * 5.128 * Math.sin(F); return { ra: ra(l, b), dec: dec(l, b), dist: 385001 - 20905 * Math.cos(M) }; }
+function bodyPos(date, moon) { var lw = RAD * -LON, phi = RAD * LAT, d = toDays(date), c = moon ? moonCoords(d) : sunCoords(d), H = sidereal(d, lw) - c.ra;
+  return { az: azi(H, phi, c.dec), alt: alti(H, phi, c.dec) }; }
+function moonPhase(date) { var d = toDays(date), s = sunCoords(d), m = moonCoords(d), sd = 149598000;
+  var phi = Math.acos(Math.sin(s.dec) * Math.sin(m.dec) + Math.cos(s.dec) * Math.cos(m.dec) * Math.cos(s.ra - m.ra));
+  var inc = Math.atan2(sd * Math.sin(phi), m.dist - sd * Math.cos(phi));
+  var ang = Math.atan2(Math.cos(s.dec) * Math.sin(s.ra - m.ra), Math.sin(s.dec) * Math.cos(m.dec) - Math.cos(s.dec) * Math.sin(m.dec) * Math.cos(s.ra - m.ra));
+  return { f: (1 + Math.cos(inc)) / 2, p: 0.5 + 0.5 * inc * (ang < 0 ? -1 : 1) / Math.PI }; }
+function phaseName(p) { return ['Lună nouă', 'Semilună în creștere', 'Primul pătrar', 'Lună în creștere', 'Lună plină', 'Lună în descreștere', 'Ultimul pătrar', 'Semilună în descreștere'][Math.floor(p * 8 + 0.5) % 8]; }
+var sunNow, moonNow, phaseNow;
+function astro() { var d = new Date(); sunNow = bodyPos(d, false); moonNow = bodyPos(d, true); phaseNow = moonPhase(d); }
+astro(); setInterval(astro, 60000);
+
+var WX = { cloud: 50, rain: 0, snow: 0, wind: 5, dir: 270, fog: false, storm: false, code: 2 };
+
+// ================= FUNDAL: fotografie dupa vreme + efecte live =================
+var curPhoto = '', phIdx = 0;
+function photoFor() {
+  var alt = sunNow.alt / RAD, night = alt < -5, golden = alt >= -5 && alt < 7, c = WX.code;
+  if (WX.storm) return 'furtuna';
+  if (WX.fog) return night ? 'noapte-senin' : 'ceata';
+  if (WX.snow) return night ? 'noapte-ninsoare' : 'zi-ninsoare';
+  if (WX.rain) return night ? 'noapte-ploaie' : 'zi-ploaie';
+  if (golden && WX.cloud < 85) return 'apus';
+  if (night) return 'noapte-senin';      // noaptea innorata = aceeasi poza + nori live desenati peste
+  if (WX.cloud >= 85 || c === 3) return 'zi-innorat';
+  if (WX.cloud >= 30 || c === 2) return 'zi-partial';
+  return 'zi-senin';
+}
+// Fundalul se schimba la fiecare 15 minute: alta incadrare a pozei potrivite vremii (stanga, dreapta, aproape de biserica...).
+// Cand se schimba vremea sau lumina de afara, trece imediat pe poza noua.
+var FRAMES = [['auto 100%', '50% 100%'], ['auto 100%', '0% 100%'], ['auto 116%', '52% 92%'], ['auto 100%', '100% 100%'],
+              ['auto 110%', '22% 96%'], ['auto 120%', '78% 90%']];
+var frameIdx = 0, PHOTO_MIN = 15, IMG_V = '?v=6';   // IMG_V: schimba-l cand inlocuiesti pozele (altfel browserul arata pozele vechi)
+function setPhoto(force) {
+  var name = photoFor(); if (name === curPhoto && !force) return; curPhoto = name;
+  var f = FRAMES[frameIdx % FRAMES.length], img = new Image();
+  img.onload = function () { var nx = $('ph' + (1 - phIdx)), old = $('ph' + phIdx);
+    nx.style.backgroundImage = 'url(img/' + name + '.jpg' + IMG_V + ')'; nx.style.backgroundSize = f[0]; nx.style.backgroundPosition = f[1];
+    nx.innerHTML = '<div class="sky"></div>'; nx.className = 'photo on'; old.className = 'photo'; phIdx = 1 - phIdx; };
+  img.onerror = function () { curPhoto = ''; };
+  img.src = 'img/' + name + '.jpg' + IMG_V;
+}
+setInterval(function () { frameIdx++; setPhoto(true); }, PHOTO_MIN * 60000);
+setInterval(setPhoto, 60000);
+
+var cv = $('fx'), cx = cv.getContext('2d'), W, H, HZ, t = 0;
+var drops = [], flakes = [], leaves = [], puffs = [], stars = [], flash = 0, bolt = null, nextBolt = 0;
+var moonImg = new Image(); moonImg.src = 'img/luna.png';
+function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; HZ = H * 0.70;
+  stars = []; for (var i = 0; i < 60; i++) stars.push({ x: rnd(0, W), y: rnd(0, HZ * .8), r: rnd(.6, 1.5), ph: rnd(0, 6) }); }
+addEventListener('resize', resize); resize();
+function windDir() { return Math.sin(WX.dir * RAD) < 0 ? 1 : -1; }
+function skyXY(b) { return { x: W / 2 + b.az / Math.PI * W * 0.9, y: HZ - Math.pow(clamp(b.alt / (Math.PI / 2), 0, 1), 0.7) * (HZ - H * 0.08) }; }
+function drawSun() {
+  if (sunNow.alt < -0.02 || WX.cloud > 90 || WX.rain || WX.snow) return;
+  var p = skyXY(sunNow), vis = clamp(1 - WX.cloud / 100, 0.1, 1), low = clamp(sunNow.alt / (15 * RAD), 0, 1);
+  var r = H * 0.5, g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r), warm = low < 1 ? 'rgba(255,170,90,' : 'rgba(255,245,215,';
+  g.addColorStop(0, warm + (0.5 * vis) + ')'); g.addColorStop(0.08, warm + (0.3 * vis) + ')'); g.addColorStop(1, warm + '0)');
+  cx.fillStyle = g; cx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+  cx.globalAlpha = vis; cx.fillStyle = '#fffbea'; cx.beginPath(); cx.arc(p.x, p.y, H * 0.02, 0, 6.283); cx.fill(); cx.globalAlpha = 1;
+}
+function drawMoonAt(ctx, x, y, r, ph, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.clip();
+  if (moonImg.complete && moonImg.naturalWidth) ctx.drawImage(moonImg, x - r * 1.12, y - r * 1.12, r * 2.24, r * 2.24);
+  else { ctx.fillStyle = '#cfcabd'; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  var k = Math.cos(2 * Math.PI * ph.p); ctx.translate(x, y); if (ph.p > 0.5) ctx.scale(-1, 1);
+  ctx.fillStyle = 'rgba(4,6,12,0.9)'; if (ctx.filter !== undefined) ctx.filter = 'blur(' + Math.max(1, r * 0.04) + 'px)';
+  ctx.beginPath(); ctx.arc(0, 0, r + 3, -Math.PI / 2, Math.PI / 2, true);
+  ctx.ellipse(0, 0, Math.abs(k) * (r + 3) + 0.01, r + 3, 0, Math.PI / 2, -Math.PI / 2, k > 0); ctx.fill();
+  ctx.restore();
+}
+function drawMoon() {
+  if (moonNow.alt < 0 || WX.cloud > 92) return;
+  var p = skyXY(moonNow), r = H * 0.03, day = clamp((sunNow.alt / RAD + 6) / 12, 0, 1), vis = clamp(1 - WX.cloud / 110, .1, 1) * (1 - day * .6);
+  var g = cx.createRadialGradient(p.x, p.y, r, p.x, p.y, r * 7); g.addColorStop(0, 'rgba(210,225,255,' + (0.2 * vis * phaseNow.f) + ')'); g.addColorStop(1, 'rgba(210,225,255,0)');
+  cx.fillStyle = g; cx.fillRect(p.x - r * 7, p.y - r * 7, r * 14, r * 14);
+  drawMoonAt(cx, p.x, p.y, r, phaseNow, vis);
+}
+function drawStars() {
+  if (sunNow.alt / RAD > -6 || WX.cloud > 55) return;
+  var a = (1 - WX.cloud / 55) * .8;
+  for (var i = 0; i < stars.length; i++) { var s = stars[i]; cx.globalAlpha = a * (0.3 + 0.7 * Math.abs(Math.sin(t * 1.1 + s.ph)));
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill(); }
+  cx.globalAlpha = 1;
+}
+function makePuff() { var w = rnd(W * .22, W * .45), h = w * .35, c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d');
+  for (var i = 0; i < 10; i++) { var x = rnd(w * .15, w * .85), y = rnd(h * .35, h * .7), r = rnd(h * .2, h * .45), gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } return c; }
+function drawPuffs(dt) {
+  var want = WX.cloud < 20 ? 0 : Math.round(WX.cloud / 100 * 8);
+  while (puffs.length < want) puffs.push({ img: makePuff(), x: rnd(-W * .4, W), y: rnd(-H * .05, HZ * .4), s: rnd(.6, 1.3), a: 0 });
+  var night = sunNow.alt / RAD < -5, v = (28 + WX.wind * 3.5) * windDir();
+  for (var i = puffs.length - 1; i >= 0; i--) { var c = puffs[i];
+    c.a = clamp(c.a + (i < want ? .003 : -.003) * dt * 60, 0, 1); if (!c.a && i >= want) { puffs.splice(i, 1); continue; }
+    c.x += v * c.s * dt; if (c.x > W + 10) c.x = -c.img.width; if (c.x < -c.img.width - 10) c.x = W;
+    cx.globalAlpha = c.a * (night ? (WX.cloud >= 60 ? .32 : .16) : (WX.rain ? .3 : .42)); cx.drawImage(c.img, c.x, c.y); }
+  cx.globalAlpha = 1;
+}
+function drawRain(dt) {
+  var want = WX.rain ? Math.round(clamp(60 + WX.rain * 70, 60, 380)) : 0, sl = clamp(WX.wind / 35, 0, 1.3) * windDir();
+  while (drops.length < want) drops.push({ x: rnd(-W * .3, W * 1.3), y: rnd(-H, H), z: rnd(.4, 1) });
+  if (drops.length > want) drops.length = want; if (!want) return;
+  for (var layer = 0; layer < 2; layer++) {
+    cx.strokeStyle = layer ? 'rgba(220,232,245,.55)' : 'rgba(200,215,235,.28)'; cx.lineWidth = layer ? 1.6 : 1; cx.beginPath();
+    for (var i = layer; i < drops.length; i += 2) { var d = drops[i], sp = H * (0.9 + d.z * 0.9);
+      d.y += sp * dt; d.x += sp * dt * sl * .45; if (d.y > H) { d.y = rnd(-80, -10); d.x = rnd(-W * .3, W * 1.3); }
+      var l = 10 + d.z * 22; cx.moveTo(d.x, d.y); cx.lineTo(d.x - sl * l * .45, d.y - l); }
+    cx.stroke(); }
+}
+function drawSnow(dt) {
+  var want = WX.snow ? Math.round(clamp(80 + WX.snow * 120, 80, 300)) : 0, wv = clamp(WX.wind, 0, 60) * windDir();
+  while (flakes.length < want) flakes.push({ x: rnd(0, W), y: rnd(-H, H), z: rnd(.3, 1), ph: rnd(0, 6) });
+  if (flakes.length > want) flakes.length = want;
+  for (var i = 0; i < flakes.length; i++) { var f = flakes[i];
+    f.y += H * (0.04 + f.z * 0.08) * dt; f.x += (Math.sin(t * .8 + f.ph) * 14 * f.z + wv * 2 * f.z) * dt;
+    if (f.y > H) { f.y = -6; f.x = rnd(0, W); } if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5;
+    cx.globalAlpha = .35 + f.z * .55; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(f.x, f.y, .8 + f.z * 2.8, 0, 6.283); cx.fill(); }
+  cx.globalAlpha = 1;
+}
+function drawWind(dt) {
+  var dir = windDir(), want = WX.wind >= 22 ? Math.round(clamp((WX.wind - 18) * 1.1, 5, 40)) : 0;
+  while (leaves.length < want) leaves.push({ x: dir > 0 ? rnd(-W, 0) : rnd(W, 2 * W), y: rnd(H * .35, H * .95), v: rnd(.6, 1.4), ph: rnd(0, 6), r: rnd(0, 6) });
+  if (leaves.length > want) leaves.length = want;
+  cx.fillStyle = sunNow.alt > 0 ? 'rgba(160,115,60,.85)' : 'rgba(70,60,50,.7)';
+  for (var i = 0; i < leaves.length; i++) { var l = leaves[i];
+    l.x += dir * W * .22 * l.v * (WX.wind / 35) * dt; l.y += Math.sin(t * 2 + l.ph) * 35 * dt; l.r += dt * 5;
+    if (dir > 0 && l.x > W + 20) l.x = rnd(-250, -20); if (dir < 0 && l.x < -20) l.x = rnd(W + 20, W + 250);
+    cx.save(); cx.translate(l.x, l.y); cx.rotate(l.r); cx.beginPath(); cx.ellipse(0, 0, 5, 2.4, 0, 0, 6.283); cx.fill(); cx.restore(); }
+  if (WX.wind >= 15) { cx.strokeStyle = 'rgba(255,255,255,' + clamp((WX.wind - 15) / 110, .03, .16) + ')'; cx.lineWidth = 1.3; cx.beginPath();
+    for (var k = 0; k < 6; k++) { var y = H * (.12 + k * .1) + Math.sin(t + k) * 18,
+      x = ((t * W * .33 * (WX.wind / 30) * dir + k * W * .37) % (W * 1.6) + W * 1.6) % (W * 1.6) - W * .3;
+      cx.moveTo(x, y); cx.quadraticCurveTo(x + 60 * dir, y - 7, x + 150 * dir, y); }
+    cx.stroke(); }
+}
+function drawFog() { if (!WX.fog) return;
+  for (var i = 0; i < 4; i++) { var y = HZ - H * .2 + i * H * .09, x = Math.sin(t * .04 + i) * W * .12, g = cx.createLinearGradient(0, y - H * .12, 0, y + H * .12);
+    g.addColorStop(0, 'rgba(215,220,226,0)'); g.addColorStop(.5, 'rgba(215,220,226,.2)'); g.addColorStop(1, 'rgba(215,220,226,0)');
+    cx.fillStyle = g; cx.fillRect(x - W * .2, y - H * .12, W * 1.4, H * .24); } }
+function drawStorm(dt) { if (!WX.storm) return;
+  if (t > nextBolt) { nextBolt = t + rnd(5, 13); flash = 1; bolt = []; var x = rnd(W * .15, W * .85), y = 0; while (y < HZ) { bolt.push([x, y]); x += rnd(-35, 35); y += rnd(18, 45); } }
+  if (flash > 0) { cx.fillStyle = 'rgba(235,240,255,' + flash * .3 + ')'; cx.fillRect(0, 0, W, H);
+    if (bolt && flash > .45) { cx.strokeStyle = 'rgba(255,255,245,' + flash + ')'; cx.lineWidth = 2.4; cx.shadowColor = '#cfe0ff'; cx.shadowBlur = 14; cx.beginPath();
+      for (var i = 0; i < bolt.length; i++) (i ? cx.lineTo : cx.moveTo).call(cx, bolt[i][0], bolt[i][1]); cx.stroke(); cx.shadowBlur = 0; }
+    flash -= dt * 2.2; } }
+var lastF = 0, fn = 0;
+function frame(now) { requestAnimationFrame(frame); if (document.hidden || now - lastF < 31) return;
+  var dt = Math.min((now - (lastF || now)) / 1000, .1); lastF = now; t += dt;
+  cx.clearRect(0, 0, W, H); drawStars(); drawSun(); drawMoon(); drawPuffs(dt); drawFog(); drawSnow(dt); drawRain(dt); drawWind(dt); drawStorm(dt);
+  if (++fn % 3 === 0) moonCard(); }
+requestAnimationFrame(frame);
+
+// ================= ICONITE METEO =================
+function wmo(c, night) {
+  var n = night ? 'night' : 'day';
+  if (c === 0 || c === 1) return [c ? 'Predominant senin' : 'Senin', 'clear-' + n];
+  if (c === 2) return ['Parțial noros', 'partly-cloudy-' + n]; if (c === 3) return ['Înnorat', 'overcast'];
+  if (c === 45 || c === 48) return ['Ceață', 'fog']; if (c >= 51 && c <= 57) return ['Burniță', 'drizzle'];
+  if (c === 61 || c === 80) return ['Ploaie slabă', 'rain']; if (c === 63 || c === 81) return ['Ploaie', 'rain'];
+  if (c === 65 || c === 82) return ['Ploaie torențială', 'rain']; if (c === 66 || c === 67) return ['Ploaie înghețată', 'sleet'];
+  if (c === 71 || c === 85) return ['Ninsoare ușoară', 'snow']; if (c === 73) return ['Ninsoare', 'snow'];
+  if (c === 75 || c === 86) return ['Ninsoare abundentă', 'snow']; if (c === 77) return ['Grăunțe de zăpadă', 'snow'];
+  if (c >= 95) return ['Furtună', 'thunderstorms-rain']; return ['—', 'cloudy'];
+}
+function ico(name) { return '<img src="icons/' + name + '.svg" alt="">'; }
+function windName(w) { return w < 2 ? 'calm' : w < 12 ? 'adiere' : w < 29 ? 'vânt moderat' : w < 50 ? 'vânt puternic' : 'vijelie'; }
+
+// ================= DATE =================
+function get(url, ok, fail) { var x = new XMLHttpRequest(); x.open('GET', url, true); x.timeout = 20000;
+  x.onload = function () { if (x.status === 200) { try { ok(JSON.parse(x.responseText)); } catch (e) { fail(); } } else fail(); };
+  x.onerror = x.ontimeout = fail; x.send(); }
+function fetchJSON(q, key, ok, bad) {
+  var good = function (w) { w._t = Date.now(); try { localStorage.setItem(key, JSON.stringify(w)); } catch (e) {} ok(w, false); };
+  var cache = function () { try { var c = JSON.parse(localStorage.getItem(key)); if (c) return ok(c, true); } catch (e) {} if (bad) bad(); };
+  get('https://' + q, good, function () { if (location.protocol === 'https:') return cache(); get('http://' + q, good, cache); });
+}
+var SUNSET_MIN = 17 * 60, DATA = null;
+function minutesOf(iso) { var p = iso.split('T')[1].split(':'); return +p[0] * 60 + +p[1]; }
+function fadeIn(box) { var els = box.children; for (var i = 0; i < els.length; i++) (function (e, k) { setTimeout(function () { e.className += ' in'; }, 60 * k + 60); })(els[i], i); }
+
+function renderWeather(w) {
+  DATA = w; var c = w.current, night = c.is_day === 0, info = wmo(c.weather_code, night), d = w.daily;
+  anim('temp', c.temperature_2m);
+  $('cond').textContent = info[0];
+  $('hl').textContent = 'Max ' + Math.round(d.temperature_2m_max[0]) + '°   Min ' + Math.round(d.temperature_2m_min[0]) + '°';
+  var rot = 'rotate(' + (c.wind_direction_10m + 180) + 'deg)';
+  $('more').innerHTML = 'Resimțită ' + Math.round(c.apparent_temperature) + '°  ·  Umiditate ' + Math.round(c.relative_humidity_2m) + '%  ·  Vânt ' + Math.round(c.wind_speed_10m) +
+    ' km/h <svg class="warr" style="transform:' + rot + '" viewBox="0 0 24 24"><path d="M12 2l6 16-6-4-6 4z" fill="#fff"/></svg> ' + windName(c.wind_speed_10m);
+  var cd = c.weather_code;
+  WX = { cloud: c.cloud_cover, wind: c.wind_speed_10m, dir: c.wind_direction_10m, code: cd, fog: cd === 45 || cd === 48, storm: cd >= 95,
+         rain: (cd >= 51 && cd <= 67) || (cd >= 80 && cd <= 82) || cd >= 95 ? Math.max(c.rain + (c.showers || 0), 0.3) : 0,
+         snow: (cd >= 71 && cd <= 77) || cd === 85 || cd === 86 ? Math.max(c.snowfall, 0.3) : 0 };
+  setPhoto();
+  var hh = w.hourly, now = Date.now(), i0 = 0, h = '', i;
+  while (i0 < hh.time.length - 1 && new Date(hh.time[i0 + 1]).getTime() <= now) i0++;
+  h += '<div class="hr"><div class="h gold" style="font-weight:700">Acum</div>' + ico(info[1]) + Math.round(c.temperature_2m) + '°</div>';
+  for (i = i0 + 1; i <= i0 + 8 && i < hh.time.length; i++)
+    h += '<div class="hr"><div class="h">' + hh.time[i].split('T')[1].slice(0, 2) + '</div>' + ico(wmo(hh.weather_code[i], hh.is_day[i] === 0)[1]) + Math.round(hh.temperature_2m[i]) + '°</div>';
+  $('hrs').innerHTML = h; fadeIn($('hrs'));
+  var dh = '';
+  for (i = 1; i <= 3 && i < d.time.length; i++) { var p = d.time[i].split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    dh += '<div class="dy"><div class="h">' + (i === 1 ? 'Mâine' : ZS[dt.getDay()]) + '</div>' + ico(wmo(d.weather_code[i], false)[1]) +
+      Math.round(d.temperature_2m_max[i]) + '° <span class="lo">' + Math.round(d.temperature_2m_min[i]) + '°</span></div>'; }
+  $('days').innerHTML = dh; fadeIn($('days'));
+  renderUV(c.uv_index, d.uv_index_max[0], night);
+  renderPressure(c.pressure_msl, hh.pressure_msl[Math.max(0, i0 - 3)]);
+  SUNSET_MIN = minutesOf(d.sunset[0]);
+  renderSun(d.sunrise[0], d.sunset[0], d.daylight_duration[0], d.daylight_duration[1] || d.daylight_duration[0]);
+}
+function loadWeather() {
+  fetchJSON('api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+    '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,is_day,cloud_cover,rain,showers,snowfall,uv_index,pressure_msl' +
+    '&hourly=temperature_2m,weather_code,is_day,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,daylight_duration' +
+    '&past_hours=6&timezone=Europe%2FBucharest&forecast_days=4', 'meteo3', renderWeather, function () { $('cond').textContent = 'Nu pot lua vremea – reîncerc'; });
+}
+
+// ---- UV ----
+function uvLevel(u) { return u < 3 ? 'Scăzut' : u < 6 ? 'Moderat' : u < 8 ? 'Ridicat' : u < 11 ? 'Foarte ridicat' : 'Extrem'; }
+function renderUV(u, max, night) {
+  anim('uvN', u, u % 1 ? 1 : 0); $('uvL').textContent = uvLevel(u);
+  $('uvDot').style.left = clamp(u / 11 * 100, 1, 99) + '%';
+  var mx = max.toFixed(1).replace('.', ',');
+  $('uvT').textContent = night ? 'Noaptea nu e UV · maxim azi ' + mx : (u < 3 ? 'Fără protecție' : u < 6 ? 'Ochelari și cremă' : 'Evită soarele la amiază') + ' · maxim azi ' + mx;
+}
+
+// ---- PRESIUNE (barometru, mm coloana de mercur) ----
+var BARO_MIN = 725, BARO_MAX = 795;
+function baroAng(mm) { return -90 + clamp((mm - BARO_MIN) / (BARO_MAX - BARO_MIN), 0, 1) * 180; }
+(function () {
+  var s = '', R = 84;
+  [[725, 740, '#e0565b'], [740, 752, '#f0a24a'], [752, 768, '#e8e070'], [768, 795, '#58c08a']].forEach(function (z) {
+    var a0 = (baroAng(z[0]) - 90) * RAD, a1 = (baroAng(z[1]) - 90) * RAD;
+    s += '<path d="M' + (100 + R * Math.cos(a0)) + ' ' + (100 + R * Math.sin(a0)) + ' A' + R + ' ' + R + ' 0 0 1 ' + (100 + R * Math.cos(a1)) + ' ' + (100 + R * Math.sin(a1)) +
+         '" stroke="' + z[2] + '" stroke-width="13" fill="none"/>'; });
+  s += '<g class="needle" id="needle"><line x1="100" y1="100" x2="100" y2="26" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="100" r="10" fill="#fff"/></g>';
+  $('baro').innerHTML = s;
+})();
+function renderPressure(hpa, hpa3) {
+  var mm = hpa * 0.750062, d = hpa - hpa3; $('needle').style.transform = 'rotate(' + baroAng(mm) + 'deg)';
+  $('prV').textContent = Math.round(mm) + ' mmHg';
+  $('prT').textContent = (d <= -1 ? '↘ scade' : d >= 1 ? '↗ crește' : '→ stabilă') + ' · ' + Math.round(hpa) + ' hPa';
+  $('prTxt').textContent = mm < 745 ? 'Scăzută: vreme instabilă' : mm < 755 ? 'Ușor scăzută: vreme schimbătoare' : mm <= 765 ? 'Normală (normal = 760)' : 'Ridicată: vreme stabilă';
+  if (d <= -3) $('prTxt').textContent += '; scade repede, posibile dureri de cap';
+}
+
+// ---- RASARIT / APUS ----
+function renderSun(srIso, ssIso, dur, durNext) {
+  $('srT').textContent = srIso.split('T')[1]; $('ssT').textContent = ssIso.split('T')[1];
+  var m = Math.round(dur / 60), dm = Math.round((durNext - dur) / 60);
+  $('dayLen').textContent = 'Zi de ' + Math.floor(m / 60) + 'h ' + pad(m % 60) + ' · mâine ' + (dm >= 0 ? '+' : '−') + Math.abs(dm) + ' min';
+  sunArc();
+}
+function sunArc() {
+  if (!DATA) return; var d = DATA.daily, sr = new Date(d.sunrise[0]).getTime(), ss = new Date(d.sunset[0]).getTime(), now = Date.now();
+  var f = clamp((now - sr) / (ss - sr), 0, 1), day = now >= sr && now <= ss;
+  var x = 8 + f * 184, y = 52 - Math.sin(f * Math.PI) * 44;
+  $('sunSvg').innerHTML = '<defs><radialGradient id="sg"><stop offset="0" stop-color="#fff7d6"/><stop offset=".4" stop-color="#ffd25a"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs>' +
+    '<path d="M8 52 Q100 -36 192 52" stroke="rgba(255,255,255,.45)" stroke-width="1.6" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="0" y1="52" x2="200" y2="52" stroke="rgba(255,255,255,.4)" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+    (day ? '<ellipse cx="' + x + '" cy="' + y + '" rx="13" ry="13" fill="url(#sg)"><animate attributeName="rx" values="11;15;11" dur="4s" repeatCount="indefinite"/><animate attributeName="ry" values="11;15;11" dur="4s" repeatCount="indefinite"/></ellipse>' +
+           '<ellipse cx="' + x + '" cy="' + y + '" rx="4.5" ry="4.5" fill="#fff4c7"/>' : '');
+}
+setInterval(sunArc, 60000);
+
+// ---- LUNA ----
+var mcv = $('moonCv'), mcx = mcv.getContext('2d');
+function moonCard() {
+  var w = mcv.width, r = w * .4, pulse = 0.5 + 0.5 * Math.sin(t * 0.9);
+  mcx.clearRect(0, 0, w, w);
+  var g = mcx.createRadialGradient(w / 2, w / 2, r * .95, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(200,215,255,' + (0.14 + 0.1 * pulse) * phaseNow.f + ')'); g.addColorStop(1, 'rgba(200,215,255,0)');
+  mcx.fillStyle = g; mcx.fillRect(0, 0, w, w);
+  drawMoonAt(mcx, w / 2, w / 2, r, phaseNow, 1);
+}
+function moonText() {
+  var p = phaseNow.p, toFull = ((0.5 - p + 1) % 1) * 29.53, toNew = ((1 - p) % 1) * 29.53;
+  $('mnName').textContent = phaseName(p);
+  $('mnTxt').innerHTML = 'Luminată ' + Math.round(phaseNow.f * 100) + '%<br>' + (toFull < toNew ? 'Plină peste ' + Math.round(toFull) + ' zile' : 'Nouă peste ' + Math.round(toNew) + ' zile');
+}
+moonText(); setInterval(moonText, 300000);
+
+// ---- AER & POLEN ----
+var AQI_LV = [[20, 'Aer bun', '#50F0E6'], [40, 'Aer acceptabil', '#50CCAA'], [60, 'Aer moderat', '#F0E641'], [80, 'Aer slab', '#FF5050'], [100, 'Aer foarte slab', '#C0204A'], [1e9, 'Aer extrem de poluat', '#9D3BB5']];
+var POLLEN = [['ragweed_pollen', 'Ambrozie', [1, 5, 20, 100]], ['grass_pollen', 'Graminee', [1, 10, 50, 150]], ['birch_pollen', 'Mesteacăn', [1, 10, 100, 500]],
+              ['mugwort_pollen', 'Pelin', [1, 10, 30, 100]], ['alder_pollen', 'Arin', [1, 10, 50, 200]]];
+var POLUT = [['pm2_5', 'Fum și funingine', 'Particule foarte fine de la sobe cu lemne, trafic și industrie; intră adânc în plămâni.', 'Fum, funingine'],
+             ['pm10', 'Praf', 'Praf de pe străzi, de la șantiere și din încălzire.', 'Praf'],
+             ['nitrogen_dioxide', 'Gaze de eșapament', 'De la mașini, mai ales cele pe motorină (diesel).', 'Gaze de mașini'],
+             ['ozone', 'Ozon (smog de vară)', 'Se formează la soare și căldură, vara după-amiaza; irită gâtul și ochii.', 'Smog de vară'],
+             ['sulphur_dioxide', 'Fum industrial', 'De la arderea cărbunelui și de la fabrici.', 'Fum industrial']];
+function lvOf(q) { for (var i = 0; i < AQI_LV.length; i++) if (q <= AQI_LV[i][0]) return AQI_LV[i]; return AQI_LV[5]; }
+var PLV = [['absent', 'rgba(255,255,255,.3)'], ['scăzut', '#7CD992'], ['moderat', '#F0E641'], ['ridicat', '#FF8A50'], ['foarte ridicat', '#FF4060']];
+function renderAir(a) {
+  var c = a.current, q = c.european_aqi, lv = AQI_LV[5], i;
+  for (i = 0; i < AQI_LV.length; i++) if (q <= AQI_LV[i][0]) { lv = AQI_LV[i]; break; }
+  $('aqN').textContent = Math.round(q); $('aqL').textContent = lv[1];
+  var ring = $('aqRing'); ring.setAttribute('stroke', lv[2]); setTimeout(function () { ring.style.strokeDashoffset = 264 * (1 - clamp(q, 3, 100) / 100); }, 60);
+  $('aqPM').innerHTML = 'Cât de murdar e aerul: 0 = curat, peste 100 = extrem';
+  // poluantul principal = cel cu sub-indicele cel mai mare
+  var ps = POLUT.map(function (o) { return { o: o, v: c['european_aqi_' + o[0]] || 0, raw: c[o[0]] }; }).sort(function (a, b) { return b.v - a.v; });
+  var hr = (c.time || '').split('T')[1] || '', top = ps[0], tl = lvOf(top.v), ph = '';
+  $('aqMain').innerHTML = 'Cel mai mult în aer acum' + (hr ? ' (' + hr + ')' : '') + ':<br><b>' + top.o[1] + '</b><span class="tag" style="background:' + tl[2] + '">' + tl[1].replace('Aer ', '') + '</span><br>' + top.o[2];
+  for (i = 0; i < ps.length; i++) { var lq = lvOf(ps[i].v);
+    ph += '<div class="pol' + (i ? '' : ' first') + '"><span class="nm">' + ps[i].o[3] + '</span><span class="pbar"><i style="background:' + lq[2] + '" data-w="' + clamp(ps[i].v, 2, 100) + '"></i></span><span class="lv">' + lq[1].replace('Aer ', '').replace('extrem de poluat', 'extrem') + '</span></div>'; }
+  $('polut').innerHTML = ph;
+  var h = '', any = 0, worst = 0, wn = '', wv = 0;
+  for (i = 0; i < POLLEN.length; i++) { var v = c[POLLEN[i][0]] || 0, th = POLLEN[i][2], l = 0;
+    for (var k = 0; k < 4; k++) if (v >= th[k]) l = k + 1; if (v >= 1) any = 1; if (l > worst || (l === worst && l && v / th[1] > wv)) { worst = l; wn = POLLEN[i][1]; wv = v / th[1]; }
+    h += '<div class="pol"><span class="nm">' + POLLEN[i][1] + '</span><span class="pbar"><i style="background:' + PLV[l][1] + '" data-w="' + (l ? l * 25 : 0) + '"></i></span><span class="lv">' + PLV[l][0] + '</span></div>'; }
+  $('pollen').innerHTML = any ? h : '';
+  $('alMain').innerHTML = worst ? 'Alergen principal acum: <b>' + wn + '</b><span class="tag" style="background:' + PLV[worst][1] + '">' + PLV[worst][0] + '</span>' : 'Niciun alergen în aer acum (în afara sezonului de polen).';
+  setTimeout(function () { var b = document.querySelectorAll('.right .pbar i'); for (var j = 0; j < b.length; j++) b[j].style.width = b[j].getAttribute('data-w') + '%'; }, 80);
+  var tips = []; if (q > 60) tips.push('Aer poluat: geamuri închise, aerisește scurt.');
+  if (worst >= 3) tips.push('Polen de ' + wn.toLowerCase() + ' ridicat: geamuri închise, schimbă hainele la intrare.');
+
+  $('aqTip').textContent = tips.join(' ');
+}
+function loadAir() {
+  fetchJSON('air-quality-api.open-meteo.com/v1/air-quality?latitude=' + LAT + '&longitude=' + LON +
+    '&current=european_aqi,european_aqi_pm2_5,european_aqi_pm10,european_aqi_nitrogen_dioxide,european_aqi_ozone,european_aqi_sulphur_dioxide,pm10,pm2_5,nitrogen_dioxide,ozone,sulphur_dioxide,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,ragweed_pollen&timezone=Europe%2FBucharest', 'aer2', renderAir,
+    function () { $('aqL').textContent = 'Nu pot lua datele – reîncerc'; });
+}
+try { var cw = JSON.parse(localStorage.getItem('meteo3')); if (cw) renderWeather(cw); } catch (e) {}
+try { var ca = JSON.parse(localStorage.getItem('aer2')); if (ca) renderAir(ca); } catch (e) {}
+setPhoto(); loadWeather(); loadAir(); setInterval(loadWeather, 10 * 60000); setInterval(loadAir, 30 * 60000);
+
+// ================= MUZICA =================
+var player = $('player'), playing = null, paused = false, lastKey = null, retry = null, view = null, ytOn = false, rainOn = false;
+var vol = 70, muted = false, autoOn = true, timerEnd = 0, TSTEP = [0, 30, 60, 120, 240, 480], tIdx = 0, lastPeriod = null;
+try { vol = +(localStorage.getItem('vol') || 70); autoOn = localStorage.getItem('auto') !== '0'; } catch (e) {}
+var YT_SVG = '<svg viewBox="0 0 28 20" style="width:4vh;height:2.9vh"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11.2 5.6v8.8L18.6 10z" fill="#fff"/></svg>';
+var LOGOS = { 'profm': 'profm', 'digifm': 'digifm', 'kissfm': 'kissfm', 'magicfm': 'magicfm', 'EuropaFM': 'europafm', 'somafm': 'somafm', 'radioparadise': 'radioparadise', 'radiotrinitas': 'trinitas', 'radiozu': 'radiozu' };
+function logoHTML(it) { if (it.yt) return YT_SVG; for (var k in LOGOS) if (it.url.indexOf(k) >= 0) return '<img src="logos/' + LOGOS[k] + '.png" alt="">'; return UI.radio; }
+function srcName(it) { return it.yt ? 'YouTube' : 'Radio online'; }
+function periodNow() {
+  var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), p = 'noapte';
+  if (m >= 8 * 60) p = 'dimineata'; if (m >= 12 * 60) p = 'zi'; if (m >= SUNSET_MIN) p = 'seara'; if (m >= 23 * 60) p = 'noapte';
+  return p;
+}
+function key(c, i) { return c + ':' + i; }
+function itemOf(k) { if (!k) return null; var p = k.split(':'); return MUSIC[p[0]] ? MUSIC[p[0]].items[+p[1]] : null; }
+function timerLabel() { if (!timerEnd) return 'Oprire automată'; var m = Math.max(0, Math.round((timerEnd - Date.now()) / 60000)); return 'Se oprește în ' + (m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '') : m + ' min'); }
+function eqHTML(on) { return '<span class="eq' + (on ? '' : ' off') + '"><i></i><i></i><i></i></span>'; }
+
+function drawPill() {
+  var k = playing || lastKey, it = itemOf(k), on = playing && !paused, c = k ? k.split(':')[0] : periodNow();
+  $('pill').innerHTML =
+    '<div class="src" data-act="pp" style="background:' + (it ? 'rgba(0,0,0,.3)' : CAT_INFO[c][1]) + '">' + (it ? logoHTML(it) : UI[MUSIC[c].ic]) + '</div>' +
+    eqHTML(on) +
+    '<div class="txt" data-act="lib"><div class="t0"><span class="gold">Muzică</span>' + (autoOn ? ' · program automat' : '') + '</div><div class="t1">' + (it ? it.name : 'Muzică') + '</div><div class="t2">' +
+      (it ? srcName(it) + ' · ' + MUSIC[c].name : 'Atinge aici pentru listă') + '</div></div>' +
+    '<button class="pb main" data-act="pp">' + (on ? UI.pause : UI.play) + '</button>' +
+    '<button class="pb" data-act="next">' + UI.skipForward + '</button>' +
+    '<button class="pb" data-act="mute">' + (muted ? UI.volumeX : UI.volume2) + '</button>' +
+    '<input type="range" min="0" max="100" value="' + vol + '" class="vr">' +
+    '<button class="pb" data-act="lib">' + UI.listMusic + '</button>';
+}
+function drawLib() {
+  if (!$('lib').className.match(/open/)) return;
+  var pn = periodNow(), h = '', c, i;
+  for (c in MUSIC) h += '<button class="cat' + (c === view ? ' sel' : '') + '" data-cat="' + c + '"><span class="ci" style="background:' + CAT_INFO[c][1] + '">' + UI[MUSIC[c].ic] + '</span>' +
+    '<span><b>' + MUSIC[c].name + '</b><small>' + CAT_INFO[c][0] + '</small></span>' + (c === pn ? '<span class="now">ACUM</span>' : '') + '</button>';
+  $('cats').innerHTML = h; h = '';
+  var it = MUSIC[view].items;
+  for (i = 0; i < it.length; i++) { var on = playing === key(view, i);
+    h += '<button class="tile' + (on ? ' on' : '') + '" data-i="' + i + '"><span class="lg">' + logoHTML(it[i]) + '</span><span><b>' + it[i].name + '</b><small>' +
+      srcName(it[i]) + (it[i].h ? ' · ' + it[i].h : '') + '</small></span>' + (on ? eqHTML(!paused) : '') + '</button>'; }
+  $('tiles').innerHTML = h;
+  $('foot').innerHTML =
+    '<button class="opt' + (autoOn ? ' on' : '') + '" data-act="auto">' + UI.calendarClock + '<span>Program automat<br><small>8 dimineață · 12 zi · apus seară · 23 noapte</small></span></button>' +
+    '<button class="opt' + (rainOn ? ' on' : '') + '" data-act="rain">' + UI.cloudRain + 'Sunet de ploaie</button>' +
+    '<button class="opt' + (timerEnd ? ' on' : '') + '" data-act="timer">' + UI.timer + timerLabel() + '</button>' +
+    '<span class="sp"></span>' +
+    '<button class="opt" data-act="mute">' + (muted ? UI.volumeX : UI.volume2) + '</button><input type="range" min="0" max="100" value="' + vol + '" class="vr">';
+}
+var dockCat = null, dockT = null;
+function openDock() { $('dock').className = 'dock open'; clearTimeout(dockT); dockT = setTimeout(closeDock, 15000); }
+function closeDock() { $('dock').className = 'dock'; clearTimeout(dockT); dockCat = null; drawDock(); }
+function drawDock() {
+  var c0 = dockCat || (playing ? playing.split(':')[0] : periodNow()), h = '', c, i;
+  for (c in MUSIC) h += '<button class="per' + (c === c0 ? ' sel' : '') + '" data-pcat="' + c + '" style="background:' + CAT_INFO[c][1] + '">' + UI[MUSIC[c].ic] +
+    '<span class="lb">' + MUSIC[c].name + '</span></button>';
+  var autoNow = autoOn && !quiet && playing && playing.split(':')[0] === periodNow();
+  h += '<span class="sep"></span><button class="per auto' + (autoNow ? ' sel' : '') + '" data-act="autoplay">' + UI.calendarClock + '<span class="lb">Automat</span></button>';
+  $('pers').innerHTML = h; h = '';
+  var it = MUSIC[c0].items;
+  for (i = 0; i < it.length; i++) { var on = (pendingKey || playing) === key(c0, i);
+    h += '<button class="st' + (on ? ' on' : '') + '" data-di="' + i + '"><span class="lg">' + logoHTML(it[i]) + '</span><span><b>' + it[i].name + '</b><small>' +
+      (it[i].yt ? 'YouTube' : 'Radio') + (it[i].h ? ' · ' + it[i].h : '') + '</small></span>' + (on ? eqHTML(!paused) : '') + '</button>'; }
+  $('sts').innerHTML = h;
+}
+function draw() { drawPill(); drawLib(); drawDock(); }
+function onVol(e) { if (!e.target.className || e.target.className !== 'vr') return; vol = +e.target.value; if (muted && vol > 0) muted = false; applyVol();
+  var r = document.querySelectorAll('.vr'); for (var i = 0; i < r.length; i++) if (r[i] !== e.target) r[i].value = vol;
+  try { localStorage.setItem('vol', vol); } catch (x) {} }
+document.addEventListener('input', onVol);
+// ---- TRECERI LINE: volumul scade incet la schimbare si creste incet la pornire ----
+var mg = 1, mRamp = null, wantFadeIn = false;
+function ramp(from, to, ms, set, done) { var t0 = Date.now(); set(from);
+  var id = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / ms); k = k * k * (3 - 2 * k); set(from + (to - from) * k);
+    if (k >= 1) { clearInterval(id); if (done) done(); } }, 70); return id; }
+function musicVol() { var v = muted ? 0 : vol / 100 * mg; player.volume = Math.max(0, Math.min(1, v)); ytCmd('setVolume', [Math.round(vol * mg)]); }
+function setMg(v) { mg = v; musicVol(); }
+function musicFadeIn() { if (!wantFadeIn) return; wantFadeIn = false; clearInterval(mRamp); mRamp = ramp(mg, 1, 3000, setMg); }
+function fadeOut(ms, done) { clearInterval(mRamp); if (!playing || paused || mg < .05) { mg = 0; musicVol(); return done(); } mRamp = ramp(mg, 0, ms, setMg, done); }
+function applyVol() {
+  var v = muted ? 0 : vol / 100; player.volume = Math.max(0, Math.min(1, v * mg));
+  if (rainGain && actx) rainGain.gain.setTargetAtTime(rainOn ? 0.55 * v : 0, actx.currentTime, .3);
+  ytCmd(muted ? 'mute' : 'unMute'); ytCmd('setVolume', [Math.round(vol * mg)]); ambVol();
+  var b = document.querySelectorAll('[data-act="mute"]'); for (var i = 0; i < b.length; i++) b[i].innerHTML = muted ? UI.volumeX : UI.volume2;
+}
+function ytCmd(f, args) { var fr = $('ytBox').getElementsByTagName('iframe')[0]; if (fr && fr.contentWindow) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: args || [] }), '*'); }
+var hls = null;
+function stopAudio() { clearTimeout(retry); if (hls) { hls.destroy(); hls = null; } player.pause(); player.removeAttribute('src'); try { player.load(); } catch (e) {} }
+function closeYT() { $('ytBox').innerHTML = ''; $('yt').className = 'yt'; ytOn = false; }
+function stopAll() { ++playTok; fadeOut(1200, function () { stopAudio(); closeYT(); if (playing) lastKey = playing; playing = null; paused = false; mg = 1; draw(); }); }
+// play = trecere lina: muzica veche scade ~1,5 s, apoi porneste cea noua de la zero si creste ~3 s
+var playTok = 0;
+function play(c, i) { var tok = ++playTok; pendingKey = key(c, i); drawDock();
+  fadeOut(1500, function () { if (tok === playTok) startItem(c, i); }); }
+var pendingKey = null;
+function startItem(c, i) {
+  var it = MUSIC[c].items[i]; stopAudio(); closeYT(); playing = lastKey = key(c, i); paused = false; pendingKey = null;
+  mg = 0; wantFadeIn = true; setTimeout(musicFadeIn, 8000);           // siguranta: daca nu primim semnalul de pornire, creste oricum
+  if (it.yt) {
+    $('ytBox').innerHTML = '<iframe referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/' +
+      it.yt + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + '"></iframe>';
+    $('ytBox').firstChild.onload = function () { ytListen(); musicVol(); setTimeout(ytListen, 1000); setTimeout(applyVol, 1500); };
+    ytOn = true; ytStarted = false;
+  } else {
+    if (/\.m3u8/.test(it.url) && !player.canPlayType('application/vnd.apple.mpegurl') && window.Hls && Hls.isSupported()) {
+      hls = new Hls({ liveSyncDurationCount: 3 }); hls.loadSource(it.url); hls.attachMedia(player);     // transmisie HLS (ex. Radio ZU)
+      hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) lost(); });
+    } else player.src = it.url;
+    applyVol(); var pr = player.play(); if (pr && pr.catch) pr.catch(function () {}); }
+  showTap(false); checkBlocked(); draw();
+}
+// Browserul nu lasa pagina sa porneasca singura sunetul pana nu atingi ecranul o data.
+// Daca a blocat pornirea, apare un buton mare; o atingere porneste muzica.
+function showTap(on) { var b = $('tap'); if (on) { var it = itemOf(playing); b.innerHTML = UI.play + 'Atinge aici ca să pornească muzica' + (it ? ': ' + it.name : ''); }
+  b.className = on ? 'tap show' : 'tap'; }
+var blockCheck = null;
+function checkBlocked() { clearTimeout(blockCheck); blockCheck = setTimeout(function () {
+  if (!playing || paused) return showTap(false);
+  showTap(ytOn ? !ytStarted : player.paused); }, 5000); }
+function playPause() {
+  if (!playing) { setQuiet(''); var k = lastKey || key(periodNow(), 0), p = k.split(':'); return play(p[0], +p[1]); }
+  var it = itemOf(playing);
+  if (!paused) { fadeOut(900, function () { paused = true; setQuiet(periodNow()); if (it.yt) ytCmd('pauseVideo'); else player.pause(); draw(); }); return; }
+  paused = false; setQuiet('');
+  if (it.yt) { mg = 0; musicVol(); ytCmd('playVideo'); wantFadeIn = true; musicFadeIn(); }
+  else { var p2 = playing.split(':'); return startItem(p2[0], +p2[1]); }   // radio: reia live, cu volumul crescand
+  draw();
+}
+function next() { var k = playing || lastKey || key(periodNow(), 0), p = k.split(':'), n = MUSIC[p[0]].items.length; play(p[0], (+p[1] + 1) % n); }
+function lost() { var it = itemOf(playing); if (!it || it.yt || paused) return; var p = playing; clearTimeout(retry);
+  retry = setTimeout(function () { if (playing === p) { var q = p.split(':'); startItem(q[0], +q[1]); } }, 8000); }
+player.addEventListener('playing', function () { showTap(false); musicFadeIn(); });
+player.addEventListener('error', lost); player.addEventListener('ended', lost);
+player.addEventListener('stalled', function () { setTimeout(function () { if (itemOf(playing) && !ytOn && !paused && player.paused) lost(); }, 6000); });
+
+// ---- SUNETE DE AMBIANTA (fisiere locale, se pot porni mai multe deodata, peste muzica) ----
+var AMB = [['light-rain', 'Ploaie ușoară', 'cloudDrizzle'], ['heavy-rain', 'Torențială', 'cloudRain'], ['rain-on-window', 'Pe geam', 'appWindow'],
+           ['rain-on-leaves', 'Pe frunze', 'leaf'], ['rain-on-tent', 'Pe cort', 'tent'], ['rain-on-car-roof', 'Pe mașină', 'car'],
+           ['waves', 'Valuri', 'waves'], ['campfire', 'Șemineu', 'flame'], ['thunder', 'Tunete', 'cloudLightning'], ['birds', 'Păsări', 'bird'], ['river', 'Râu', 'droplets'],
+           ['wolf', 'Lup', 'moon', [120, 180]]];   // lupul urla o data, apoi din nou la 2-3 minute (la intamplare)
+var ambOn = {};
+function drawAmb() { var h = '';
+  for (var i = 0; i < AMB.length; i++) h += '<div class="ai' + (ambOn[AMB[i][0]] ? ' on' : '') + '" data-amb="' + i + '"><button class="ab">' + UI[AMB[i][2]] + '</button><div class="al">' + AMB[i][1] + '</div></div>';
+  $('amb').innerHTML = h; }
+function ambTarget() { return muted ? 0 : vol / 100 * 0.75; }
+function ambVol() { var v = ambTarget(); for (var k in ambOn) if (!ambOn[k]._r) ambOn[k].volume = v; }
+function wolfNext(a) { var r = AMB.filter(function (x) { return x[0] === 'wolf'; })[0][3];
+  a._t = setTimeout(function () { if (ambOn.wolf === a) { a.currentTime = 0; a.volume = ambTarget(); var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } },
+                    (r[0] + Math.random() * (r[1] - r[0])) * 1000); }
+function toggleAmb(i) { var k = AMB[i][0], a = ambOn[k], rep = AMB[i][3];
+  if (a && rep) { delete ambOn[k]; clearTimeout(a._t); a.pause(); return drawAmb(); }
+  if (!a && rep) { a = new Audio('sounds/' + k + '.mp3'); a.volume = ambTarget(); ambOn[k] = a; a.addEventListener('ended', function () { wolfNext(a); });
+    var p0 = a.play(); if (p0 && p0.catch) p0.catch(function () {}); return drawAmb(); }
+  if (a) { delete ambOn[k]; clearInterval(a._r); a._r = ramp(a.volume, 0, 1800, function (v) { a.volume = Math.max(0, v); }, function () { a.pause(); a.removeAttribute('src'); }); }
+  else { a = new Audio('sounds/' + k + '.mp3'); a.loop = true; a.volume = 0; ambOn[k] = a; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
+    a._r = ramp(0, ambTarget(), 2500, function (v) { a.volume = Math.max(0, Math.min(1, v)); }, function () { a._r = null; }); }
+  drawAmb(); }
+$('amb').addEventListener('click', function (e) { var b = e.target; while (b && b.getAttribute && !b.getAttribute('data-amb')) b = b.parentNode;
+  if (b && b.getAttribute) toggleAmb(+b.getAttribute('data-amb')); });
+drawAmb();
+var actx = null, rainGain = null;
+function toggleRain() {
+  var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  if (!actx) { actx = new AC(); var len = actx.sampleRate * 6, buf = actx.createBuffer(2, len, actx.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var dd = buf.getChannelData(ch), last = 0;
+      for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; dd[i] = last * 3.2; }
+      for (i = 0; i < 2000; i++) { var k = i / 2000; dd[i] *= k; dd[len - 1 - i] *= k; } }
+    var src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; var hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 120;
+    rainGain = actx.createGain(); rainGain.gain.value = 0; src.connect(hp); hp.connect(lp); lp.connect(rainGain); rainGain.connect(actx.destination); src.start(0); }
+  if (actx.resume) actx.resume(); rainOn = !rainOn; applyVol(); draw();
+}
+var libTimer = null, peekT = null;
+function openLib() { view = playing ? playing.split(':')[0] : periodNow(); $('lib').className = 'lib open'; drawLib(); idleLib(); }
+function closeLib() { $('lib').className = 'lib'; clearTimeout(libTimer); }
+function idleLib() { clearTimeout(libTimer); libTimer = setTimeout(closeLib, 45000); }   // se inchide singura dupa 45 s
+function onClick(e) {
+  var b = e.target; while (b && b.getAttribute && !b.getAttribute('data-act') && !b.getAttribute('data-cat') && !b.getAttribute('data-i') && !b.getAttribute('data-pcat') && !b.getAttribute('data-di') && b.id !== 'lib') b = b.parentNode;
+  if (!b || !b.getAttribute) return;
+  if (b.id === 'lib') return closeLib();                     // atingere in afara ferestrei
+  idleLib();
+  var c = b.getAttribute('data-cat'), act = b.getAttribute('data-act'), i = b.getAttribute('data-i');
+  var pc = b.getAttribute('data-pcat'), di = b.getAttribute('data-di');
+  if (pc) { var wasOpen = $('dock').className.indexOf('open') >= 0, same = (dockCat || (playing ? playing.split(':')[0] : '')) === pc;
+    dockCat = pc; setQuiet('');
+    if (wasOpen && same) { closeDock(); return; }                     // a doua atingere pe acelasi cerc = strange
+    openDock(); draw(); return; }   // atingerea pe cerc doar arata posturile; porneste numai ce atingi tu
+  if (di !== null) { openDock(); var dc = dockCat || (playing ? playing.split(':')[0] : periodNow()); setQuiet('');
+    if (playing === key(dc, +di)) playPause(); else play(dc, +di); return; }
+  if (c) { view = c; return drawLib(); }
+  if (i !== null) { if (playing === key(view, +i)) playPause(); else play(view, +i); return; }
+  if (act === 'lib') return openLib();
+  if (act === 'close') return closeLib();
+  if (act === 'pp') return playPause();
+  if (act === 'autoplay') { autoOn = true; try { localStorage.setItem('auto', '1'); } catch (x) {} setQuiet(''); dockCat = null; closeDock();
+    lastPeriod = periodNow(); var cur = playing ? playing.split(':')[0] : '';
+    if (cur !== lastPeriod || paused) play(lastPeriod, 0); else draw(); return; }   // inapoi la programul pe ore
+  if (act === 'next') return next();
+  // (fereastra cu imaginea clipului YouTube a fost scoasa: se aude doar sunetul, se vede doar sigla)
+  if (act === 'rain') return toggleRain();
+  if (act === 'mute') { muted = !muted; return applyVol(); }
+  if (act === 'timer') { tIdx = (tIdx + 1) % TSTEP.length; timerEnd = tIdx ? Date.now() + TSTEP[tIdx] * 60000 : 0; return draw(); }
+  if (act === 'auto') { autoOn = !autoOn; try { localStorage.setItem('auto', autoOn ? '1' : '0'); } catch (x) {} if (autoOn) { lastPeriod = null; schedule(); } return draw(); }
+}
+$('pill').addEventListener('click', onClick); $('dock').addEventListener('click', onClick);
+$('tap').addEventListener('click', function () { showTap(false); var p = (playing || key(periodNow(), 0)).split(':'); play(p[0], +p[1]); }); $('lib').addEventListener('click', onClick);
+// PROGRAM AUTOMAT: la fiecare schimbare de perioada (8:00, 12:00, apus, 23:00) porneste singura muzica potrivita.
+// Daca opresti tu muzica (pauza / temporizator), ramane liniste doar pana la urmatoarea perioada.
+var quiet = ''; try { quiet = localStorage.getItem('quiet') || ''; } catch (e) {}
+function setQuiet(p) { quiet = p; try { localStorage.setItem('quiet', p); } catch (e) {} }
+function schedule() {
+  var p = periodNow();
+  if (quiet && quiet !== p) setQuiet('');
+  if (p !== lastPeriod) { lastPeriod = p; dockCat = null; if (autoOn && quiet !== p) play(p, 0); else draw(); return; }
+  // siguranta: daca programul e pornit si nu canta nimic (ex. clip sters), porneste muzica perioadei
+  if (autoOn && !quiet && !playing) play(p, 0);
+}
+// YouTube: aflam cand s-a terminat clipul sau a dat eroare -> trecem singuri la urmatorul
+addEventListener('message', function (e) {
+  if (String(e.origin).indexOf('youtube.com') < 0) return;
+  var d; try { d = JSON.parse(e.data); } catch (x) { return; }
+  if (!ytOn) return;
+  if (d.event === 'onError') { ytFails++; if (ytFails < 4) next(); return; }
+  if (d.event === 'infoDelivery' && d.info) {
+    if (d.info.playerState === 1) { ytFails = 0; ytStarted = true; showTap(false); musicFadeIn(); }
+    if (d.info.playerState === 0 && !paused) next();
+  }
+});
+var ytFails = 0, ytStarted = false;
+function ytListen() { var fr = $('ytBox').getElementsByTagName('iframe')[0]; if (fr && fr.contentWindow) fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); }
+setInterval(function () {
+  if (timerEnd && Date.now() >= timerEnd) { timerEnd = 0; tIdx = 0; if (rainOn) toggleRain(); setQuiet(periodNow()); stopAll(); }
+  schedule(); draw();
+}, 30000);
+draw(); schedule();
+// daca tableta a blocat pornirea automata a sunetului, prima atingere pe ecran o porneste
+document.addEventListener('click', function (e) { if (!playing || paused || e.target.closest && e.target.closest('#tap, #pill, #lib, #dock')) return;
+  if (!ytOn && player.paused) player.play(); if (ytOn && !ytStarted) { var p = playing.split(':'); play(p[0], +p[1]); } }, true);
+
+// ================= ECRAN COMPLET + ECRAN APRINS =================
+function keepAwake() { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function () {}, function () {}); }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') keepAwake(); });
+$('fsBtn').addEventListener('click', function () { var d = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen(); keepAwake(); });
+keepAwake();
+setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0 && !playing) location.reload(); }, 60000);
+</script>
+</body>
+</html>
