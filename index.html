@@ -1035,6 +1035,12 @@ keepAwake();
 // deschisa ca aplicatie (de pe ecranul de start) = deja pe tot ecranul -> ascundem butonul (in Firefox pe Android ecranul complet strica atingerile)
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
+// ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
+var BUILD = '202612200922';
+function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
+  x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) location.reload(); };
+  x.send(); }
+setInterval(checkUpdate, 10 * 60000);
 setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0 && !playing) location.reload(); }, 60000);
 </script>
 </body>
