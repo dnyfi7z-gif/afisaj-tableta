@@ -50,8 +50,8 @@
   html.sleep .clock { opacity: .5; } html.sleep .date { opacity: .28; }
   #fx { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   #shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(90deg, rgba(0,0,0,.38), rgba(0,0,0,0) 26%, rgba(0,0,0,0) 72%, rgba(0,0,0,.38)),
-                linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 74%, rgba(0,0,0,.5)); }
+    background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,0) 26%, rgba(0,0,0,0) 72%, rgba(0,0,0,.28)),
+                linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 74%, rgba(0,0,0,.40)); }
 
   /* ---------- sus: ceas + player mic ---------- */
   @font-face { font-family: 'Outfit'; src: url('fonts/Outfit-latinext.woff2') format('woff2'); font-weight: 100 800;
@@ -486,15 +486,16 @@ function photoFor() {
 // Cand se schimba vremea sau lumina de afara, trece imediat pe poza noua.
 var FRAMES = [['auto 100%', '50% 100%'], ['auto 100%', '0% 100%'], ['auto 116%', '52% 92%'], ['auto 100%', '100% 100%'],
               ['auto 110%', '22% 96%'], ['auto 120%', '78% 90%']];
-var frameIdx = 0, PHOTO_MIN = 15, IMG_V = '?v=6';   // IMG_V: schimba-l cand inlocuiesti pozele (altfel browserul arata pozele vechi)
+var frameIdx = 0, PHOTO_MIN = 15, IMG_V = '?v=7';   // IMG_V: schimba-l cand inlocuiesti pozele (altfel browserul arata pozele vechi)
 function setPhoto(force) {
   var name = photoFor(); if (name === curPhoto && !force) return; curPhoto = name;
-  var f = FRAMES[frameIdx % FRAMES.length], img = new Image();
+  // pozele sunt pregatite deja pe fiecare incadrare la marimea ecranului (sursa/fundaluri.py) -> fara zoom in browser = imagine clara
+  var fi = frameIdx % FRAMES.length, url = 'img/' + name + '-f' + fi + '.jpg' + IMG_V, img = new Image();
   img.onload = function () { var nx = $('ph' + (1 - phIdx)), old = $('ph' + phIdx);
-    nx.style.backgroundImage = 'url(img/' + name + '.jpg' + IMG_V + ')'; nx.style.backgroundSize = f[0]; nx.style.backgroundPosition = f[1];
+    nx.style.backgroundImage = 'url(' + url + ')'; nx.style.backgroundSize = 'cover'; nx.style.backgroundPosition = '50% 50%';
     nx.innerHTML = '<div class="sky"></div>'; nx.className = 'photo on'; old.className = 'photo'; phIdx = 1 - phIdx; };
   img.onerror = function () { curPhoto = ''; };
-  img.src = 'img/' + name + '.jpg' + IMG_V;
+  img.src = url;
 }
 setInterval(function () { frameIdx++; setPhoto(true); }, PHOTO_MIN * 60000);
 setInterval(setPhoto, 60000);
@@ -996,9 +997,12 @@ $('tap').addEventListener('click', function () { showTap(false); if (!playing) {
 // PROGRAM AUTOMAT: la fiecare schimbare de perioada (8:00, 12:00, apus, 23:00) porneste singura muzica potrivita.
 // Daca opresti tu muzica (pauza / temporizator), ramane liniste doar pana la urmatoarea perioada.
 var quiet = ''; try { quiet = localStorage.getItem('quiet') || ''; } catch (e) {}
+var updateDue = false;   // vezi ACTUALIZARE AUTOMATA (jos)
 function setQuiet(p) { quiet = p; try { localStorage.setItem('quiet', p); } catch (e) {} }
 function schedule() {
   var p = periodNow();
+  // versiune noua / reimprospatare zilnica: se reincarca doar cand nu canta nimic sau la schimbarea perioadei (muzica se schimba oricum)
+  if (updateDue && (!playing || paused || (p !== lastPeriod && lastPeriod !== null))) { location.reload(); return; }
   if (quiet && quiet !== p) setQuiet('');
   if (p !== lastPeriod) { lastPeriod = p; dockCat = null; if (autoOn && quiet !== p) play(p, rndIdx(p)); else draw(); return; }
   // siguranta: daca programul e pornit si nu canta nimic (ex. clip sters), porneste muzica perioadei
@@ -1036,12 +1040,12 @@ keepAwake();
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 // ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
-var BUILD = '202612200922';
+var BUILD = '202612201836';
 function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
-  x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) location.reload(); };
+  x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) { updateDue = true; if (!playing || paused) location.reload(); } };
   x.send(); }
 setInterval(checkUpdate, 10 * 60000);
-setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0 && !playing) location.reload(); }, 60000);
+setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0) updateDue = true; }, 60000);   // reimprospatare zilnica, cand muzica permite
 </script>
 </body>
 </html>
