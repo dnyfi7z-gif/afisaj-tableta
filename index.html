@@ -236,6 +236,11 @@
   .yt.peek-scos { z-index: 6; top: 9vh; right: 2vw; bottom: auto; width: 20vw; height: 11.25vw; opacity: 1; pointer-events: auto; border-radius: 1.4vh; box-shadow: 0 1vh 3vh rgba(0,0,0,.5); }
   #ytBox, #ytBox iframe { display: block; width: 100%; height: 100%; border: 0; }
   /* ---------- REVELION (31 decembrie): ceas + cronometru + temperatura + muzica, peste artificii ---------- */
+  /* scris caligrafic (ca de penita) pentru sarbatori: Great Vibes, OFL, cu diacritice romanesti */
+  @font-face { font-family: 'Great Vibes'; src: url('fonts/GreatVibes-latinext.woff2') format('woff2'); font-weight: 400;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Great Vibes'; src: url('fonts/GreatVibes-latin.woff2') format('woff2'); font-weight: 400;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   #fw, #nysky, #nybox { display: none; }
   html.ny #bg0, html.ny body { background: #000; }
   html.ny .photo, html.ny #fx, html.ny #shade, html.ny #night, html.ny .hero, html.ny .strip { display: none; }   /* stanga (UV, soare, luna, presiune) + dreapta (aer, polen, sunete) raman vizibile */
@@ -243,22 +248,23 @@
   html.ny #nysky { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 1; pointer-events: none; }
   #nysky svg { display: block; width: 100%; height: 100%; }
   html.ny #nybox { display: block; position: fixed; z-index: 2; left: 22vw; right: 24vw; top: 15vh; text-align: center; font-family: 'Outfit', 'Inter', sans-serif; pointer-events: none; }
-  #nyLab { font-size: 4vh; font-weight: 500; letter-spacing: .6vh; text-transform: uppercase; min-height: 5vh; }
-  #nyLab .gold { font-weight: 700; }
+  #nyLab { font-family: 'Great Vibes', 'Outfit', cursive; font-size: 7.5vh; font-weight: 400; letter-spacing: 0; line-height: 1.15; min-height: 8vh; color: #fff3d8;
+           text-shadow: 0 .2vh .6vh rgba(0,0,0,.85); }
+  #nyLab .gold { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #ffd27a; text-shadow: 0 .2vh .6vh rgba(0,0,0,.85); animation: none; }
   #nyCd { line-height: 1; font-weight: 200; margin-top: .5vh; text-shadow: 0 .2vh .6vh rgba(0,0,0,.6); }   /* fara stralucire mare: placa video a tabletei o deseneaza ca dreptunghi albastru */
   #nyCd .d { display: inline-block; width: .6em; text-align: center; } #nyCd .c { display: inline-block; width: .3em; transform: translateY(-.06em); }
   #nyCd.big { font-size: 20vh; } #nyCd.mid { font-size: 26vh; } #nyCd.fin { font-size: 34vh; font-weight: 300; color: #ffe3a3; }
   #nyCd.pulse { animation: nyp .9s ease-out; }
   @keyframes nyp { from { transform: scale(1.3); opacity: .35; } to { transform: none; opacity: 1; } }
-  #nyCd.hny { font-size: 12vh; font-weight: 400; color: #ffe3a3; } #nyCd.hny small { display: block; font-size: 11vh; font-weight: 200; color: #fff; margin-top: 4vh; }
+  #nyCd.hny { font-family: 'Great Vibes', 'Outfit', cursive; font-size: 17vh; font-weight: 400; color: #ffe3a3; text-shadow: 0 .3vh .8vh rgba(0,0,0,.85); } #nyCd.hny small { display: block; font-family: 'Outfit', 'Inter', sans-serif; font-size: 11vh; font-weight: 200; color: #fff; margin-top: 4vh; }
   #nyW { display: inline-flex; align-items: center; gap: 1.2vw; margin-top: 2.5vh; padding: .8vh 2.2vw; border-radius: 5vh; background: rgba(0,0,0,.3); font-size: 3vh; font-weight: 400; }
   #nyW img { width: 6.5vh; height: 6.5vh; } #nyW b { font-size: 7.5vh; font-weight: 300; }
   html.ny .dock { top: auto; bottom: 3vh; }
+  html.nyimg #nysky { display: none; }   /* cu poza de sarbatoare nu mai trebuie silueta de blocuri */
   #nyCake { display: none; }
   html.bd #nyCake { display: block; width: 36vh; height: 30vh; margin: 1vh auto 0; }
   #nyCake svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  html.bd #nyCd { font-size: 12vh; font-weight: 500; text-shadow: none; }
-  html.bd #nyLab { font-size: 4.4vh; letter-spacing: .4vh; }
+  html.bd #nyCd { font-family: 'Great Vibes', 'Outfit', cursive; font-size: 17vh; font-weight: 400; line-height: 1.05; color: #ffe6a8; text-shadow: 0 .3vh .8vh rgba(0,0,0,.85); }
   html.bd #nyW { margin-top: 1vh; }
   html.ny .tap { bottom: 20vh; }
   html.ny .dock.open { background: rgba(8,10,22,.94); }
@@ -1096,7 +1102,7 @@ keepAwake();
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 // ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
-var BUILD = '202612311709';
+var BUILD = '202612311716';
 function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
   x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) { updateDue = true; if (!playing || paused) location.reload(); } };
   x.send(); }
@@ -1203,10 +1209,22 @@ function drawConfetti(dt, now) { if (!CONF) return;
     if (q.y > FH + 20) { q.y = rnd(-60, -15); q.x = rnd(0, FW); }
     var w2 = q.w * Math.abs(Math.cos(q.rot)) + 1; fc.globalAlpha = .9; fc.fillStyle = q.c; fc.fillRect(q.x - w2 / 2, q.y, w2, q.h * (.55 + .45 * Math.abs(Math.sin(q.rot * .7)))); }
   fc.globalAlpha = 1; }
+// fundal: poza de sarbatoare (priveliștea de acasa, generata in Kling) + intunecare pe margini/centru ca textul sa se citeasca.
+// Pana se incarca poza (sau daca lipseste) ramane degradeul tematic + silueta de oras. Fara radial-gradient (placa video a tabletei il strica).
+var SARB_V = '?v=1', nyBgName = '';
+function nyBg(name, fallback) { var bg = $('bg0'), cl = document.documentElement.classList, url = 'img/sarb-' + name + '.jpg' + SARB_V, im = new Image();
+  if (name === nyBgName) return; nyBgName = name;   // aceeasi poza (ex. Revelion -> La multi ani) = nu o reincarcam
+  bg.style.background = fallback; cl.remove('nyimg');
+  im.onload = function () { if (!nyCur) return;
+    bg.style.background = 'linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,0) 27%, rgba(0,0,0,0) 72%, rgba(0,0,0,.55)), ' +
+      'linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.38) 45%, rgba(0,0,0,.15) 75%, rgba(0,0,0,.35)), url(' + url + ') 50% 50% / cover no-repeat #000';
+    cl.add('nyimg'); };
+  im.src = url; }
 function nyTheme(I) { var cl = document.documentElement.classList, b = I && I.s === 'bd' ? I.b : null;
   clearInterval(cakeT); cakeT = null; confetti = [];
-  if (b) { var t = BDT[b.th]; cl.add('bd'); $('bg0').style.background = t.bg; FCOL = t.fw; $('nyCake').innerHTML = cakeSVG(t.cake); CONF = true; cakeT = setInterval(cakeAnim, 100); }
-  else { cl.remove('bd'); $('bg0').style.background = ''; FCOL = FCOL_NY; CONF = false; } }
+  if (b) { var t = BDT[b.th]; cl.add('bd'); nyBg(b.th, t.bg); FCOL = t.fw; $('nyCake').innerHTML = cakeSVG(t.cake); CONF = true; cakeT = setInterval(cakeAnim, 100); }
+  else if (I) { cl.remove('bd'); nyBg('revelion', ''); FCOL = FCOL_NY; CONF = false; }
+  else { cl.remove('bd'); cl.remove('nyimg'); nyBgName = ''; $('bg0').style.background = ''; FCOL = FCOL_NY; CONF = false; } }
 function nyEnter() { if (!$('nysky').firstChild) nySkyline(); document.documentElement.classList.add('ny'); fwStart(); }
 function nyExit() { document.documentElement.classList.remove('ny'); nyTheme(null); fwStop(); redrawSky(); setPhoto(true); }
 function nyTick(d) {
@@ -1218,7 +1236,7 @@ function nyTick(d) {
   if (!st) return;
   var cd = $('nyCd');
   if (st === 'bd') { fwRate = 1.2;
-    if (cd.className !== 'bd') { $('nyLab').innerHTML = 'La mulți ani,'; cd.className = 'bd'; cd.innerHTML = '<span class="gold">' + I.b.name + '!</span>'; }
+    if (cd.className !== 'bd') { $('nyLab').innerHTML = 'La mulți ani,'; cd.className = 'bd'; cd.innerHTML = I.b.name + '!'; }
     return; }
   if (st === 'count') {
     var s = Math.ceil(I.left / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60, txt, cls;
