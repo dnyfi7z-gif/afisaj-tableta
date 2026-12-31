@@ -1096,7 +1096,7 @@ keepAwake();
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 // ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
-var BUILD = '202612311651';
+var BUILD = '202612311653';
 function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
   x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) { updateDue = true; if (!playing || paused) location.reload(); } };
   x.send(); }
@@ -1157,17 +1157,16 @@ function fwStart() { if (fwOn) return; fwOn = true; fwSize(); fwLast = 0; fwNext
 function fwStop() { fwOn = false; rockets = []; sparks = []; flashes = []; fc.clearRect(0, 0, FW, FH); }
 var FCOL_NY = FCOL.slice();
 var BDT = {
-  alexandra: { bg: 'radial-gradient(ellipse at 50% 115%, #5a1236 0%, #22061a 45%, #000 78%)', cake: ['#ffd1e1', '#e8739c', '#fff6fa', '#c2456f'],
+  alexandra: { bg: 'linear-gradient(#000 0%, #000 35%, #22061a 70%, #4a0f2e 100%)', cake: ['#ffd1e1', '#e8739c', '#fff6fa', '#c2456f'],
                fw: ['#ff5fa2', '#ffd700', '#ffffff', '#ff8fc8', '#ffb3d9', '#ff3d7f', '#ffe58a'] },
-  maria:     { bg: 'radial-gradient(ellipse at 50% 115%, #3e1a66 0%, #170a2a 45%, #000 78%)', cake: ['#e6d4ff', '#9a6be0', '#fbf6ff', '#6f43b5'],
+  maria:     { bg: 'linear-gradient(#000 0%, #000 35%, #170a2a 70%, #34165a 100%)', cake: ['#e6d4ff', '#9a6be0', '#fbf6ff', '#6f43b5'],
                fw: ['#b77bff', '#e0c3ff', '#ffffff', '#ffd700', '#8f5cff', '#ff9ad5', '#d9b8ff'] },
-  dani:      { bg: 'radial-gradient(ellipse at 50% 115%, #4a3410 0%, #1c1206 45%, #000 78%)', cake: ['#f3c97a', '#6b3f22', '#fff1d0', '#4a2a14'],
+  dani:      { bg: 'linear-gradient(#000 0%, #000 35%, #1c1206 70%, #3e2b0e 100%)', cake: ['#f3c97a', '#6b3f22', '#fff1d0', '#4a2a14'],
                fw: ['#ffd700', '#ffb020', '#ffffff', '#40c8ff', '#ffe58a', '#ff9a20', '#7fe0ff'] } };
 function cakeSVG(c) {   // tort vectorial: farfurie, 2 etaje cu glazura care curge, perle, 5 lumanari cu flacara care palpaie
   var h = '<svg viewBox="0 0 300 270"><defs><radialGradient id="ckF"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="ckG"><stop offset="0" stop-color="#ffcf80" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient>' +
     '<linearGradient id="ckS" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>';
-  h += '<ellipse cx="150" cy="55" rx="130" ry="62" fill="url(#ckG)"/>';
   h += '<ellipse cx="150" cy="250" rx="142" ry="15" fill="#9aa0b0"/><ellipse cx="150" cy="246" rx="132" ry="11" fill="#eef0f6"/>';
   function tier(x, y, w, hh, n) { var t = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="10" fill="' + c[1] + '"/>' +
       '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="10" fill="url(#ckS)"/>' +
@@ -1181,7 +1180,7 @@ function cakeSVG(c) {   // tort vectorial: farfurie, 2 etaje cu glazura care cur
     h += '<rect x="' + (x - 4) + '" y="58" width="8" height="44" rx="2" fill="#fff"/>' +
          '<path d="M' + (x - 4) + ' 66 l8 -5 v6 l-8 5z M' + (x - 4) + ' 80 l8 -5 v6 l-8 5z M' + (x - 4) + ' 94 l8 -5 v6 l-8 5z" fill="' + c[3] + '"/>' +
          '<line x1="' + x + '" y1="58" x2="' + x + '" y2="52" stroke="#333" stroke-width="1.5"/>' +
-         '<g class="fl"><ellipse cx="' + x + '" cy="42" rx="7" ry="13" fill="url(#ckF)"/><ellipse cx="' + x + '" cy="46" rx="2.6" ry="5.5" fill="#fff"/></g>'; }
+         '<g class="fl"><ellipse cx="' + x + '" cy="42" rx="6" ry="12" fill="#ff9a1a" opacity=".9"/><ellipse cx="' + x + '" cy="44" rx="4" ry="8.5" fill="#ffd84a"/><ellipse cx="' + x + '" cy="47" rx="2" ry="4.5" fill="#fffbe0"/></g>'; }
   return h + '</svg>'; }
 function nyTheme(I) { var cl = document.documentElement.classList, b = I && I.s === 'bd' ? I.b : null;
   if (b) { var t = BDT[b.th]; cl.add('bd'); $('bg0').style.background = t.bg; FCOL = t.fw; $('nyCake').innerHTML = cakeSVG(t.cake); }
