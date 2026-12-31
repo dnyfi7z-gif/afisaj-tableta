@@ -431,6 +431,7 @@ var BDAYS = [ { m: 10, d: 9, name: 'Alexandra', th: 'alexandra' }, { m: 10, d: 8
 var BDF = (location.search.match(/[?&]bd=([a-z]+)/) || [])[1];
 function bdayFor(d) { for (var i = 0; i < BDAYS.length; i++) { var b = BDAYS[i]; if (BDF ? BDF === b.th : (d.getMonth() + 1 === b.m && d.getDate() === b.d)) return b; } return null; }
 function nyInfo(d) { var T, now = d.getTime();
+  if (BDF && bdayFor(d)) return { s: 'bd', b: bdayFor(d) };   // proba ?bd=nume are prioritate
   if (NYT) T = NYT;
   else if (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() === 0) T = new Date(d.getFullYear(), 0, 1).getTime();
   else if ((d.getMonth() === 11 && d.getDate() === 31) || NYF) T = new Date(d.getFullYear() + 1, 0, 1).getTime();
@@ -1095,7 +1096,7 @@ keepAwake();
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 // ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
-var BUILD = '202612311647';
+var BUILD = '202612311651';
 function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
   x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) { updateDue = true; if (!playing || paused) location.reload(); } };
   x.send(); }
