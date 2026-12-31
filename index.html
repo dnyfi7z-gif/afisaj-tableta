@@ -238,26 +238,26 @@
   /* ---------- REVELION (31 decembrie): ceas + cronometru + temperatura + muzica, peste artificii ---------- */
   #fw, #nysky, #nybox { display: none; }
   html.ny #bg0, html.ny body { background: #000; }
-  html.ny .photo, html.ny #fx, html.ny #shade, html.ny #night, html.ny .hero, html.ny .left, html.ny .right, html.ny .ambbox, html.ny .strip, html.ny .credit { display: none; }
+  html.ny .photo, html.ny #fx, html.ny #shade, html.ny #night, html.ny .hero, html.ny .strip { display: none; }   /* stanga (UV, soare, luna, presiune) + dreapta (aer, polen, sunete) raman vizibile */
   html.ny #fw { display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   html.ny #nysky { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 1; pointer-events: none; }
   #nysky svg { display: block; width: 100%; height: 100%; }
-  html.ny #nybox { display: block; position: fixed; z-index: 2; left: 0; right: 0; top: 15vh; text-align: center; font-family: 'Outfit', 'Inter', sans-serif; pointer-events: none; }
+  html.ny #nybox { display: block; position: fixed; z-index: 2; left: 22vw; right: 24vw; top: 15vh; text-align: center; font-family: 'Outfit', 'Inter', sans-serif; pointer-events: none; }
   #nyLab { font-size: 4vh; font-weight: 500; letter-spacing: .6vh; text-transform: uppercase; min-height: 5vh; }
   #nyLab .gold { font-weight: 700; }
   #nyCd { line-height: 1; font-weight: 200; margin-top: .5vh; text-shadow: 0 .2vh .6vh rgba(0,0,0,.6); }   /* fara stralucire mare: placa video a tabletei o deseneaza ca dreptunghi albastru */
   #nyCd .d { display: inline-block; width: .6em; text-align: center; } #nyCd .c { display: inline-block; width: .3em; transform: translateY(-.06em); }
-  #nyCd.big { font-size: 27vh; } #nyCd.mid { font-size: 32vh; } #nyCd.fin { font-size: 40vh; font-weight: 300; color: #ffe3a3; }
+  #nyCd.big { font-size: 20vh; } #nyCd.mid { font-size: 26vh; } #nyCd.fin { font-size: 34vh; font-weight: 300; color: #ffe3a3; }
   #nyCd.pulse { animation: nyp .9s ease-out; }
   @keyframes nyp { from { transform: scale(1.3); opacity: .35; } to { transform: none; opacity: 1; } }
-  #nyCd.hny { font-size: 16vh; font-weight: 400; color: #ffe3a3; } #nyCd.hny small { display: block; font-size: 13vh; font-weight: 200; color: #fff; margin-top: 4vh; }
+  #nyCd.hny { font-size: 12vh; font-weight: 400; color: #ffe3a3; } #nyCd.hny small { display: block; font-size: 11vh; font-weight: 200; color: #fff; margin-top: 4vh; }
   #nyW { display: inline-flex; align-items: center; gap: 1.2vw; margin-top: 2.5vh; padding: .8vh 2.2vw; border-radius: 5vh; background: rgba(0,0,0,.3); font-size: 3vh; font-weight: 400; }
   #nyW img { width: 6.5vh; height: 6.5vh; } #nyW b { font-size: 7.5vh; font-weight: 300; }
   html.ny .dock { top: auto; bottom: 3vh; }
   #nyCake { display: none; }
-  html.bd #nyCake { display: block; width: 38vh; height: 32vh; margin: 1vh auto 0; }
+  html.bd #nyCake { display: block; width: 36vh; height: 30vh; margin: 1vh auto 0; }
   #nyCake svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  html.bd #nyCd { font-size: 14vh; font-weight: 500; text-shadow: none; }
+  html.bd #nyCd { font-size: 12vh; font-weight: 500; text-shadow: none; }
   html.bd #nyLab { font-size: 4.4vh; letter-spacing: .4vh; }
   html.bd #nyW { margin-top: 1vh; }
   html.ny .tap { bottom: 20vh; }
@@ -655,7 +655,9 @@ function drawStorm(dt) { if (!WX.storm || LITE) return;
 var lastF = 0, fn = 0, lastMC = -1e9;
 function redrawSky() { lastF = -1e9; lastMC = -1e9; }   // modul usor: deseneaza acum (vreme noua, luna incarcata), nu peste un minut
 // modul usor: cerul se deseneaza o data pe minut, ca imagine fixa (nori, ploaie, ninsoare raman, dar nu se misca) -> procesorul ramane liber pentru ceas si muzica
-function frame(now) { requestAnimationFrame(frame); if (nyCur || document.hidden || now - lastF < (LITE ? 60000 : 31)) return;
+function frame(now) { requestAnimationFrame(frame);
+  if (nyCur) { if (now - lastMC > 60000) { moonCard(); lastMC = now; } return; }   // pe paginile de sarbatoare: doar luna din stanga (cerul cu vremea nu se deseneaza)
+  if (document.hidden || now - lastF < (LITE ? 60000 : 31)) return;
   var dt = LITE ? 0 : Math.min((now - (lastF || now)) / 1000, .1); lastF = now; t += dt;
   cx.clearRect(0, 0, W, H); drawStars(); drawSun(); drawMoon(); drawPuffs(dt); drawFog(); drawSnow(dt); drawRain(dt); drawWind(dt); drawStorm(dt);
   if (LITE ? now - lastMC > 60000 : ++fn % 3 === 0) { moonCard(); lastMC = now; } }
@@ -1094,7 +1096,7 @@ keepAwake();
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 // ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
-var BUILD = '202612311702';
+var BUILD = '202612311709';
 function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
   x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) { updateDue = true; if (!playing || paused) location.reload(); } };
   x.send(); }
