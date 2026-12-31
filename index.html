@@ -1093,7 +1093,7 @@ keepAwake();
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 // ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
-var BUILD = '202612311655';
+var BUILD = '202612311700';
 function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
   x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) { updateDue = true; if (!playing || paused) location.reload(); } };
   x.send(); }
@@ -1116,7 +1116,7 @@ function nySkyline() {   // silueta de oras, desenata o singura data (fix, nu co
 
 var fw = $('fw'), fc = fw.getContext('2d'), FW = 0, FH = 0, FK = 1, rockets = [], sparks = [], fwOn = false, fwLast = 0, fwNext = 0, fwRate = 1, fwBudget = 1, fwSlow = 0;
 var FCOL = ['#ff4040', '#ffd700', '#40ff70', '#40c8ff', '#c070ff', '#ff50d0', '#ffffff', '#ff9a20', '#ffe58a', '#ff3030', '#ffd700'];
-function fwSize() { FK = Math.min(1, (window.devicePixelRatio || 1) * .75); FW = innerWidth; FH = innerHeight; fw.width = Math.round(FW * FK); fw.height = Math.round(FH * FK); fc.setTransform(FK, 0, 0, FK, 0, 0); }
+function fwSize() { FK = Math.min(.75, (window.devicePixelRatio || 1) * .75); FW = innerWidth; FH = innerHeight; fw.width = Math.round(FW * FK); fw.height = Math.round(FH * FK); fc.setTransform(FK, 0, 0, FK, 0, 0); }
 addEventListener('resize', function () { if (fwOn) fwSize(); });
 function launch() { var ty = rnd(FH * .1, FH * .45), g = FH * .55;
   rockets.push({ x: rnd(FW * .1, FW * .9), y: FH * .95, vx: rnd(-FW * .03, FW * .03), vy: -Math.sqrt(2 * g * (FH * .95 - ty)), c: FCOL[Math.floor(Math.random() * FCOL.length)] }); }
@@ -1162,8 +1162,7 @@ var BDT = {
   dani:      { bg: 'linear-gradient(#000 0%, #000 35%, #1c1206 70%, #3e2b0e 100%)', cake: ['#f3c97a', '#6b3f22', '#fff1d0', '#4a2a14'],
                fw: ['#ffd700', '#ffb020', '#ffffff', '#40c8ff', '#ffe58a', '#ff9a20', '#7fe0ff'] } };
 function cakeSVG(c) {   // tort vectorial: farfurie, 2 etaje cu glazura care curge, perle, 5 lumanari cu flacara care palpaie
-  var h = '<svg viewBox="0 0 300 270"><defs><radialGradient id="ckF"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>' +
-    '<radialGradient id="ckG"><stop offset="0" stop-color="#ffcf80" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient>' +
+  var h = '<svg viewBox="0 0 300 270"><defs>' +
     '<linearGradient id="ckS" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>';
   h += '<ellipse cx="150" cy="250" rx="142" ry="15" fill="#9aa0b0"/><ellipse cx="150" cy="246" rx="132" ry="11" fill="#eef0f6"/>';
   function tier(x, y, w, hh, n) { var t = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="10" fill="' + c[1] + '"/>' +
@@ -1175,15 +1174,16 @@ function cakeSVG(c) {   // tort vectorial: farfurie, 2 etaje cu glazura care cur
     return t; }
   h += tier(40, 162, 220, 82, 11) + tier(78, 100, 144, 66, 7);
   for (var i = 0; i < 5; i++) { var x = 108 + i * 21;
-    h += '<rect x="' + (x - 4) + '" y="58" width="8" height="44" rx="2" fill="#fff"/>' +
+    h += '<g class="cd" data-x="' + x + '"><rect x="' + (x - 4) + '" y="58" width="8" height="44" rx="2" fill="#fff"/>' +
          '<path d="M' + (x - 4) + ' 66 l8 -5 v6 l-8 5z M' + (x - 4) + ' 80 l8 -5 v6 l-8 5z M' + (x - 4) + ' 94 l8 -5 v6 l-8 5z" fill="' + c[3] + '"/>' +
          '<line x1="' + x + '" y1="58" x2="' + x + '" y2="52" stroke="#333" stroke-width="1.5"/>' +
          '<g class="fl" data-x="' + x + '"><circle cx="' + x + '" cy="44" r="15" fill="#ffcf70" opacity=".1"/><circle cx="' + x + '" cy="45" r="9" fill="#ffe0a0" opacity=".14"/>' +
-         '<ellipse cx="' + x + '" cy="42" rx="6" ry="12" fill="#ff9a1a" opacity=".9"/><ellipse cx="' + x + '" cy="45.5" rx="4" ry="8.5" fill="#ffd84a"/><ellipse cx="' + x + '" cy="49" rx="2" ry="4.5" fill="#fffbe0"/></g>'; }
+         '<ellipse cx="' + x + '" cy="42" rx="6" ry="12" fill="#ff9a1a" opacity=".9"/><ellipse cx="' + x + '" cy="45.5" rx="4" ry="8.5" fill="#ffd84a"/><ellipse cx="' + x + '" cy="49" rx="2" ry="4.5" fill="#fffbe0"/></g></g>'; }
   return h + '</svg>'; }
 // flacarile palpaie din JS (atributele SVG), mereu cu baza pe fitil
 var cakeT = null, CONF = false, confetti = [];
-function cakeAnim() { if (document.hidden) return; var g = document.querySelectorAll('#nyCake .fl'), t = Date.now() / 1000;
+function cakeAnim() { if (document.hidden) return; var g = document.querySelectorAll('#nyCake .fl'), cds = document.querySelectorAll('#nyCake .cd'), t = Date.now() / 1000;
+  for (var c = 0; c < cds.length; c++) cds[c].setAttribute('transform', 'rotate(' + (Math.sin(t * 1.9 + c * 1.3) * 2.2).toFixed(2) + ' ' + cds[c].getAttribute('data-x') + ' 102)');   // lumanarile se leagana usor
   for (var i = 0; i < g.length; i++) { var e = g[i].getElementsByTagName('*'), x = +g[i].getAttribute('data-x'),
       k = 1 + .15 * Math.sin(t * 8.3 + i * 1.7) + .07 * Math.sin(t * 21 + i * 2.3), sw = 1.5 * Math.sin(t * 4.7 + i * 1.1);
     e[0].setAttribute('r', (14 * k).toFixed(1)); e[0].setAttribute('opacity', (.06 + .06 * k).toFixed(3));
@@ -1192,7 +1192,7 @@ function cakeAnim() { if (document.hidden) return; var g = document.querySelecto
     e[3].setAttribute('ry', (8.5 * k).toFixed(1)); e[3].setAttribute('cy', (54 - 8.5 * k).toFixed(1)); e[3].setAttribute('cx', (x + sw * .6).toFixed(1));
     e[4].setAttribute('ry', (4.5 * k).toFixed(1)); e[4].setAttribute('cy', (53.5 - 4.5 * k).toFixed(1)); e[4].setAttribute('cx', (x + sw * .3).toFixed(1)); } }
 function drawConfetti(dt, now) { if (!CONF) return;
-  while (confetti.length < 45) confetti.push({ x: rnd(0, FW), y: rnd(-FH, -10), vy: rnd(FH * .06, FH * .12), sw: rnd(0, 6), rot: rnd(0, 6), vr: rnd(2, 6), w: rnd(5, 9), h: rnd(8, 13), c: FCOL[Math.floor(Math.random() * FCOL.length)] });
+  while (confetti.length < 30) confetti.push({ x: rnd(0, FW), y: rnd(-FH, -10), vy: rnd(FH * .06, FH * .12), sw: rnd(0, 6), rot: rnd(0, 6), vr: rnd(2, 6), w: rnd(5, 9), h: rnd(8, 13), c: FCOL[Math.floor(Math.random() * FCOL.length)] });
   var t = now / 1000;
   for (var i = 0; i < confetti.length; i++) { var q = confetti[i]; q.y += q.vy * dt; q.x += Math.sin(t * 1.3 + q.sw) * 25 * dt; q.rot += q.vr * dt;
     if (q.y > FH + 20) { q.y = rnd(-60, -15); q.x = rnd(0, FW); }
@@ -1200,7 +1200,7 @@ function drawConfetti(dt, now) { if (!CONF) return;
   fc.globalAlpha = 1; }
 function nyTheme(I) { var cl = document.documentElement.classList, b = I && I.s === 'bd' ? I.b : null;
   clearInterval(cakeT); cakeT = null; confetti = [];
-  if (b) { var t = BDT[b.th]; cl.add('bd'); $('bg0').style.background = t.bg; FCOL = t.fw; $('nyCake').innerHTML = cakeSVG(t.cake); CONF = true; cakeT = setInterval(cakeAnim, 70); }
+  if (b) { var t = BDT[b.th]; cl.add('bd'); $('bg0').style.background = t.bg; FCOL = t.fw; $('nyCake').innerHTML = cakeSVG(t.cake); CONF = true; cakeT = setInterval(cakeAnim, 100); }
   else { cl.remove('bd'); $('bg0').style.background = ''; FCOL = FCOL_NY; CONF = false; } }
 function nyEnter() { if (!$('nysky').firstChild) nySkyline(); document.documentElement.classList.add('ny'); fwStart(); }
 function nyExit() { document.documentElement.classList.remove('ny'); nyTheme(null); fwStop(); redrawSky(); setPhoto(true); }
