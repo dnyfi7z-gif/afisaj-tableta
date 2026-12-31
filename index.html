@@ -237,7 +237,7 @@
   #ytBox, #ytBox iframe { display: block; width: 100%; height: 100%; border: 0; }
   /* ---------- REVELION (31 decembrie): ceas + cronometru + temperatura + muzica, peste artificii ---------- */
   #fw, #nysky, #nybox { display: none; }
-  html.ny #bg0 { background: radial-gradient(ellipse at 50% 100%, rgba(255,140,70,.22), rgba(255,140,70,0) 55%), linear-gradient(#010208, #070b22 55%, #181033); }
+  html.ny #bg0, html.ny body { background: #000; }
   html.ny .photo, html.ny #fx, html.ny #shade, html.ny #night, html.ny .hero, html.ny .left, html.ny .right, html.ny .ambbox, html.ny .strip, html.ny .credit { display: none; }
   html.ny #fw { display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   html.ny #nysky { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 1; pointer-events: none; }
@@ -1082,7 +1082,7 @@ keepAwake();
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 // ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
-var BUILD = '202612311637';
+var BUILD = '202612311642';
 function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
   x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) { updateDue = true; if (!playing || paused) location.reload(); } };
   x.send(); }
@@ -1103,36 +1103,44 @@ function nySkyline() {   // silueta de oras, desenata o singura data (fix, nu co
     x += bw; }
   $('nysky').innerHTML = h + '</g><g fill="#ffd98a" opacity=".45">' + w2 + '</g></svg>'; }
 
-var fw = $('fw'), fc = fw.getContext('2d'), FW = 0, FH = 0, FK = .5, rockets = [], sparks = [], fwOn = false, fwLast = 0, fwNext = 0, fwRate = 1, fwBudget = 1, fwSlow = 0;
-var FCOL = ['#ff5a5a', '#ffd34d', '#5dff8f', '#4dc3ff', '#b77bff', '#ff6ad5', '#ffffff', '#ffa040', '#ffe9a8'];
-function fwSize() { FW = innerWidth; FH = innerHeight; fw.width = Math.round(FW * FK); fw.height = Math.round(FH * FK); fc.setTransform(FK, 0, 0, FK, 0, 0); }
+var fw = $('fw'), fc = fw.getContext('2d'), FW = 0, FH = 0, FK = 1, rockets = [], sparks = [], fwOn = false, fwLast = 0, fwNext = 0, fwRate = 1, fwBudget = 1, fwSlow = 0;
+var FCOL = ['#ff4040', '#ffd700', '#40ff70', '#40c8ff', '#c070ff', '#ff50d0', '#ffffff', '#ff9a20', '#ffe58a', '#ff3030', '#ffd700'];
+function fwSize() { FK = Math.min(1, (window.devicePixelRatio || 1) * .75); FW = innerWidth; FH = innerHeight; fw.width = Math.round(FW * FK); fw.height = Math.round(FH * FK); fc.setTransform(FK, 0, 0, FK, 0, 0); }
 addEventListener('resize', function () { if (fwOn) fwSize(); });
 function launch() { var ty = rnd(FH * .1, FH * .45), g = FH * .55;
   rockets.push({ x: rnd(FW * .1, FW * .9), y: FH * .95, vx: rnd(-FW * .03, FW * .03), vy: -Math.sqrt(2 * g * (FH * .95 - ty)), c: FCOL[Math.floor(Math.random() * FCOL.length)] }); }
-function explode(r) { var n = Math.round(rnd(40, 75) * fwBudget), sp = rnd(FH * .16, FH * .3), c2 = Math.random() < .35 ? FCOL[Math.floor(Math.random() * FCOL.length)] : r.c, ring = Math.random() < .2;
+function explode(r) { var n = Math.round(rnd(60, 100) * fwBudget), sp = rnd(FH * .16, FH * .3), c2 = Math.random() < .35 ? FCOL[Math.floor(Math.random() * FCOL.length)] : r.c, ring = Math.random() < .2;
   for (var i = 0; i < n; i++) { var a = i / n * 6.283 + rnd(-.08, .08), v = sp * (ring ? rnd(.92, 1) : rnd(.35, 1));
-    sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: rnd(1.1, 1.9), c: i % 2 ? c2 : r.c, s: rnd(1.6, 2.8) }); } }
+    sparks.push({ x: r.x, y: r.y, h: [], vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: rnd(1.1, 1.9), c: i % 2 ? c2 : r.c, s: rnd(2.6, 4.2) }); }
+  flashes.push({ x: r.x, y: r.y, age: 0 }); }
+// Ecranul se sterge COMPLET la fiecare cadru (urmele = ultimele pozitii ale fiecarei scantei) -> nu ramane nicio ceata adunata in timp
+var flashes = [];
 function fwFrame(now) {
   if (!fwOn) return; requestAnimationFrame(fwFrame);
-  if (document.hidden || now - fwLast < 33) return;                     // ~30 cadre/secunda, la jumatate de rezolutie -> ceasul ramane exact
+  if (document.hidden || now - fwLast < 33) return;                     // ~30 cadre/secunda
   var gap = fwLast ? now - fwLast : 33, dt = Math.min(gap / 1000, .1); fwLast = now;
-  // aparat lent: daca cadrele intarzie des, scad singur numarul de scantei
-  fwSlow = gap > 70 ? fwSlow + 1 : Math.max(0, fwSlow - .2); if (fwSlow > 15) { fwBudget = Math.max(.35, fwBudget * .8); fwSlow = 0; }
-  fwNext -= dt; if (fwNext <= 0) { launch(); fwNext = rnd(.5, 1.5) / fwRate; }
-  fc.globalCompositeOperation = 'destination-out'; fc.fillStyle = 'rgba(0,0,0,.28)'; fc.fillRect(0, 0, FW, FH); fc.globalCompositeOperation = 'source-over';
-  var g = FH * .55, i, r, p;
+  fwSlow = gap > 110 ? fwSlow + 1 : Math.max(0, fwSlow - .2); if (fwSlow > 30) { fwBudget = Math.max(.7, fwBudget * .9); fwSlow = 0; }
+  fwNext -= dt; if (fwNext <= 0) { launch(); fwNext = rnd(.35, 1.1) / fwRate; }
+  fc.clearRect(0, 0, FW, FH);
+  var g = FH * .55, i, j, r, p, f, k;
+  for (i = flashes.length - 1; i >= 0; i--) { f = flashes[i]; f.age += dt; if (f.age > .25) { flashes.splice(i, 1); continue; }
+    fc.globalAlpha = .8 * (1 - f.age / .25); fc.fillStyle = '#fff0d0'; fc.beginPath(); fc.arc(f.x, f.y, FH * (.02 + f.age * .12), 0, 6.283); fc.fill(); }
+  fc.globalAlpha = 1;
   for (i = rockets.length - 1; i >= 0; i--) { r = rockets[i]; r.x += r.vx * dt; r.y += r.vy * dt; r.vy += g * dt;
-    fc.fillStyle = '#fff3d6'; fc.fillRect(r.x - 1.5, r.y - 1.5, 3, 5);
+    fc.fillStyle = '#fff3d6'; fc.fillRect(r.x - 2, r.y - 2, 4, 6);
+    fc.globalAlpha = .35; fc.fillRect(r.x - 1.5, r.y + 6, 3, 14); fc.globalAlpha = 1;
     if (r.vy >= -FH * .04) { explode(r); rockets.splice(i, 1); } }
   var dr = Math.pow(.975, dt * 60);
   for (i = sparks.length - 1; i >= 0; i--) { p = sparks[i]; p.age += dt; if (p.age >= p.life) { sparks.splice(i, 1); continue; }
+    p.h.unshift(p.x, p.y); if (p.h.length > 14) p.h.length = 14;        // ultimele 7 pozitii = urma
     p.vx *= dr; p.vy = p.vy * dr + g * .22 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-    var k = 1 - p.age / p.life; fc.globalAlpha = k > .25 ? k : k * (Math.random() < .5 ? 1 : .2);
-    fc.fillStyle = p.c; fc.fillRect(p.x, p.y, p.s, p.s); }
+    k = 1 - p.age / p.life; k = k > .25 ? k : k * (Math.random() < .5 ? 1 : .2);
+    fc.fillStyle = p.c; fc.globalAlpha = k; fc.fillRect(p.x, p.y, p.s, p.s);
+    for (j = 0; j < p.h.length; j += 2) { fc.globalAlpha = k * (.6 - j * .04); fc.fillRect(p.h[j], p.h[j + 1], p.s * .75, p.s * .75); } }
   fc.globalAlpha = 1;
 }
 function fwStart() { if (fwOn) return; fwOn = true; fwSize(); fwLast = 0; fwNext = .3; requestAnimationFrame(fwFrame); }
-function fwStop() { fwOn = false; rockets = []; sparks = []; fc.clearRect(0, 0, FW, FH); }
+function fwStop() { fwOn = false; rockets = []; sparks = []; flashes = []; fc.clearRect(0, 0, FW, FH); }
 function nyEnter() { if (!$('nysky').firstChild) nySkyline(); document.documentElement.classList.add('ny'); fwStart(); }
 function nyExit() { document.documentElement.classList.remove('ny'); fwStop(); redrawSky(); setPhoto(true); }
 function nyTick(d) {
