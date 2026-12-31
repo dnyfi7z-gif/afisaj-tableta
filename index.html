@@ -245,7 +245,7 @@
   html.ny #nybox { display: block; position: fixed; z-index: 2; left: 0; right: 0; top: 15vh; text-align: center; font-family: 'Outfit', 'Inter', sans-serif; pointer-events: none; }
   #nyLab { font-size: 4vh; font-weight: 500; letter-spacing: .6vh; text-transform: uppercase; min-height: 5vh; }
   #nyLab .gold { font-weight: 700; }
-  #nyCd { line-height: 1; font-weight: 200; margin-top: .5vh; text-shadow: 0 0 4vh rgba(255,190,110,.45), 0 .3vh 1vh rgba(0,0,0,.6); }
+  #nyCd { line-height: 1; font-weight: 200; margin-top: .5vh; text-shadow: 0 .2vh .6vh rgba(0,0,0,.6); }   /* fara stralucire mare: placa video a tabletei o deseneaza ca dreptunghi albastru */
   #nyCd .d { display: inline-block; width: .6em; text-align: center; } #nyCd .c { display: inline-block; width: .3em; transform: translateY(-.06em); }
   #nyCd.big { font-size: 27vh; } #nyCd.mid { font-size: 32vh; } #nyCd.fin { font-size: 40vh; font-weight: 300; color: #ffe3a3; }
   #nyCd.pulse { animation: nyp .9s ease-out; }
@@ -254,6 +254,15 @@
   #nyW { display: inline-flex; align-items: center; gap: 1.2vw; margin-top: 2.5vh; padding: .8vh 2.2vw; border-radius: 5vh; background: rgba(0,0,0,.3); font-size: 3vh; font-weight: 400; }
   #nyW img { width: 6.5vh; height: 6.5vh; } #nyW b { font-size: 7.5vh; font-weight: 300; }
   html.ny .dock { top: auto; bottom: 3vh; }
+  #nyCake { display: none; }
+  html.bd #nyCake { display: block; width: 38vh; height: 32vh; margin: 1vh auto 0; }
+  #nyCake svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #nyCake .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .55s ease-in-out infinite alternate; }
+  #nyCake .fl:nth-of-type(2n) { animation-duration: .43s; animation-delay: -.2s; }
+  @keyframes flick { from { transform: scale(1, 1) rotate(-4deg); } to { transform: scale(.85, 1.15) rotate(4deg); } }
+  html.bd #nyCd { font-size: 14vh; font-weight: 500; text-shadow: none; }
+  html.bd #nyLab { font-size: 4.4vh; letter-spacing: .4vh; }
+  html.bd #nyW { margin-top: 1vh; }
   html.ny .tap { bottom: 20vh; }
   html.ny .dock.open { background: rgba(8,10,22,.94); }
 </style>
@@ -327,7 +336,7 @@
 <div class="dock" id="dock"><div class="pers" id="pers"></div><div class="sts" id="sts"></div></div>
 <div class="strip"><div class="hrs" id="hrs"></div><div class="days" id="days"></div></div>
 <canvas id="fw"></canvas><div id="nysky"></div>
-<div id="nybox"><div id="nyLab"></div><div id="nyCd"></div><div id="nyW"><img id="nyI" src="icons/static/clear-night.svg" alt=""><b id="nyT">--°</b><span id="nyC">afară</span></div></div>
+<div id="nybox"><div id="nyLab"></div><div id="nyCd"></div><div id="nyCake"></div><div id="nyW"><img id="nyI" src="icons/static/clear-night.svg" alt=""><b id="nyT">--°</b><span id="nyC">afară</span></div></div>
 <div class="credit">Date: Open-Meteo · CAMS · Luna: G. Revera, CC BY-SA</div>
 
 <div class="lib" id="lib">
@@ -417,11 +426,15 @@ var CAT_INFO = { dimineata: ['Cafea, jazz liniștit', '#c98a4b'], zi: ['Fundal c
 // REVELION: pe 31 decembrie (toata ziua) afisajul trece pe cronometru + artificii; dupa 00:00 (+1 minut „La multi ani!”) revine la normal.
 // Proba: ?ny=1 = modul revelion oricand;  ?nyt=30 = cronometru de proba care ajunge la zero peste 30 de secunde.
 var NYF = /[?&]ny=1/.test(location.search), NYT = (function () { var q = location.search.match(/[?&]nyt=(\d+)/); return q ? Date.now() + q[1] * 1000 : 0; })();
+// ZILE DE NASTERE: toata ziua (00:00 - 24:00) ecran de sarbatoare cu tort + artificii, fiecare cu culorile lui. Proba: ?bd=alexandra / maria / dani
+var BDAYS = [ { m: 10, d: 9, name: 'Alexandra', th: 'alexandra' }, { m: 10, d: 8, name: 'Maria', th: 'maria' }, { m: 1, d: 21, name: 'Dani', th: 'dani' } ];
+var BDF = (location.search.match(/[?&]bd=([a-z]+)/) || [])[1];
+function bdayFor(d) { for (var i = 0; i < BDAYS.length; i++) { var b = BDAYS[i]; if (BDF ? BDF === b.th : (d.getMonth() + 1 === b.m && d.getDate() === b.d)) return b; } return null; }
 function nyInfo(d) { var T, now = d.getTime();
   if (NYT) T = NYT;
   else if (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() === 0) T = new Date(d.getFullYear(), 0, 1).getTime();
   else if ((d.getMonth() === 11 && d.getDate() === 31) || NYF) T = new Date(d.getFullYear() + 1, 0, 1).getTime();
-  else return null;
+  else { var b = bdayFor(d); return b ? { s: 'bd', b: b } : null; }
   var left = T - now, year = NYT ? new Date().getFullYear() + 1 : new Date(T).getFullYear();
   if (left > 0) return { s: 'count', left: left, year: year }; if (left > -60000) return { s: 'celeb', left: 0, year: year }; return null; }
 // ==========================================
@@ -834,7 +847,7 @@ function srcName(it) { return it.yt ? 'YouTube' : 'Radio online'; }
 function periodNow() {
   var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), p = 'noapte';
   if (m >= 8 * 60) p = 'dimineata'; if (m >= 12 * 60) p = 'zi'; if (m >= SUNSET_MIN) p = 'seara'; if (m >= 23 * 60) p = 'noapte';
-  var ni = nyInfo(d); if (ni && ((p === 'noapte' && m >= 23 * 60) || ni.s === 'celeb')) p = 'seara';
+  var ni = nyInfo(d); if (ni && ni.s !== 'bd' && ((p === 'noapte' && m >= 23 * 60) || ni.s === 'celeb')) p = 'seara';
   return p;
 }
 function key(c, i) { return c + ':' + i; }
@@ -1082,7 +1095,7 @@ keepAwake();
 if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) $('fsBtn').style.display = 'none';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () {}, function () {});
 // ACTUALIZARE AUTOMATA: la 10 minute verifica daca a fost publicata o versiune noua; daca da, se reincarca singura
-var BUILD = '202612311642';
+var BUILD = '202612311647';
 function checkUpdate() { var x = new XMLHttpRequest(); x.open('GET', 'index.html?u=' + Date.now(), true);
   x.onload = function () { var m = /BUILD = '(\d{12})'/.exec(x.responseText || ''); if (x.status === 200 && m && BUILD !== '__BUILD__' && m[1] !== BUILD) { updateDue = true; if (!playing || paused) location.reload(); } };
   x.send(); }
@@ -1141,15 +1154,50 @@ function fwFrame(now) {
 }
 function fwStart() { if (fwOn) return; fwOn = true; fwSize(); fwLast = 0; fwNext = .3; requestAnimationFrame(fwFrame); }
 function fwStop() { fwOn = false; rockets = []; sparks = []; flashes = []; fc.clearRect(0, 0, FW, FH); }
+var FCOL_NY = FCOL.slice();
+var BDT = {
+  alexandra: { bg: 'radial-gradient(ellipse at 50% 115%, #5a1236 0%, #22061a 45%, #000 78%)', cake: ['#ffd1e1', '#e8739c', '#fff6fa', '#c2456f'],
+               fw: ['#ff5fa2', '#ffd700', '#ffffff', '#ff8fc8', '#ffb3d9', '#ff3d7f', '#ffe58a'] },
+  maria:     { bg: 'radial-gradient(ellipse at 50% 115%, #3e1a66 0%, #170a2a 45%, #000 78%)', cake: ['#e6d4ff', '#9a6be0', '#fbf6ff', '#6f43b5'],
+               fw: ['#b77bff', '#e0c3ff', '#ffffff', '#ffd700', '#8f5cff', '#ff9ad5', '#d9b8ff'] },
+  dani:      { bg: 'radial-gradient(ellipse at 50% 115%, #4a3410 0%, #1c1206 45%, #000 78%)', cake: ['#f3c97a', '#6b3f22', '#fff1d0', '#4a2a14'],
+               fw: ['#ffd700', '#ffb020', '#ffffff', '#40c8ff', '#ffe58a', '#ff9a20', '#7fe0ff'] } };
+function cakeSVG(c) {   // tort vectorial: farfurie, 2 etaje cu glazura care curge, perle, 5 lumanari cu flacara care palpaie
+  var h = '<svg viewBox="0 0 300 270"><defs><radialGradient id="ckF"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="ckG"><stop offset="0" stop-color="#ffcf80" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="ckS" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>';
+  h += '<ellipse cx="150" cy="55" rx="130" ry="62" fill="url(#ckG)"/>';
+  h += '<ellipse cx="150" cy="250" rx="142" ry="15" fill="#9aa0b0"/><ellipse cx="150" cy="246" rx="132" ry="11" fill="#eef0f6"/>';
+  function tier(x, y, w, hh, n) { var t = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="10" fill="' + c[1] + '"/>' +
+      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="10" fill="url(#ckS)"/>' +
+      '<rect x="' + (x - 3) + '" y="' + (y - 5) + '" width="' + (w + 6) + '" height="18" rx="9" fill="' + c[0] + '"/>';
+    for (var i = 0; i < n; i++) { var dx = x + 9 + i * (w - 18) / (n - 1), dh = 8 + Math.random() * 22;
+      t += '<rect x="' + (dx - 5).toFixed(1) + '" y="' + (y + 4) + '" width="10" height="' + dh.toFixed(1) + '" rx="5" fill="' + c[0] + '"/>'; }
+    for (i = 0; i < n + 2; i++) t += '<circle cx="' + (x + 12 + i * (w - 24) / (n + 1)).toFixed(1) + '" cy="' + (y + hh - 12) + '" r="3.6" fill="' + c[2] + '"/>';
+    return t; }
+  h += tier(40, 162, 220, 82, 11) + tier(78, 100, 144, 66, 7);
+  for (var i = 0; i < 5; i++) { var x = 108 + i * 21;
+    h += '<rect x="' + (x - 4) + '" y="58" width="8" height="44" rx="2" fill="#fff"/>' +
+         '<path d="M' + (x - 4) + ' 66 l8 -5 v6 l-8 5z M' + (x - 4) + ' 80 l8 -5 v6 l-8 5z M' + (x - 4) + ' 94 l8 -5 v6 l-8 5z" fill="' + c[3] + '"/>' +
+         '<line x1="' + x + '" y1="58" x2="' + x + '" y2="52" stroke="#333" stroke-width="1.5"/>' +
+         '<g class="fl"><ellipse cx="' + x + '" cy="42" rx="7" ry="13" fill="url(#ckF)"/><ellipse cx="' + x + '" cy="46" rx="2.6" ry="5.5" fill="#fff"/></g>'; }
+  return h + '</svg>'; }
+function nyTheme(I) { var cl = document.documentElement.classList, b = I && I.s === 'bd' ? I.b : null;
+  if (b) { var t = BDT[b.th]; cl.add('bd'); $('bg0').style.background = t.bg; FCOL = t.fw; $('nyCake').innerHTML = cakeSVG(t.cake); }
+  else { cl.remove('bd'); $('bg0').style.background = ''; FCOL = FCOL_NY; } }
 function nyEnter() { if (!$('nysky').firstChild) nySkyline(); document.documentElement.classList.add('ny'); fwStart(); }
-function nyExit() { document.documentElement.classList.remove('ny'); fwStop(); redrawSky(); setPhoto(true); }
+function nyExit() { document.documentElement.classList.remove('ny'); nyTheme(null); fwStop(); redrawSky(); setPhoto(true); }
 function nyTick(d) {
-  var I = nyInfo(d), st = I ? I.s : '';
-  if (st !== nyCur) { if (st && !nyCur) nyEnter(); if (!st && nyCur) nyExit();
-    if (st === 'celeb') for (var k = 0; k < 6; k++) launch();           // la 00:00: o salva de artificii
-    nyCur = st; }
+  var I = nyInfo(d), st = I ? I.s : '', key = st + (I && I.b ? ':' + I.b.th : '');
+  if (key !== nyCur) { if (key && !nyCur) nyEnter(); if (!key && nyCur) nyExit();
+    if (key) nyTheme(I);
+    if (st === 'celeb' || st === 'bd') for (var k = 0; k < 6; k++) launch();   // salva de artificii la inceput
+    nyCur = key; }
   if (!st) return;
   var cd = $('nyCd');
+  if (st === 'bd') { fwRate = 1.2;
+    if (cd.className !== 'bd') { $('nyLab').innerHTML = 'La mulți ani,'; cd.className = 'bd'; cd.innerHTML = '<span class="gold">' + I.b.name + '!</span>'; }
+    return; }
   if (st === 'count') {
     var s = Math.ceil(I.left / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60, txt, cls;
     if (s >= 3600) { txt = hh + ':' + pad(mm) + ':' + pad(ss); cls = 'big'; } else if (s >= 60) { txt = mm + ':' + pad(ss); cls = 'mid'; } else { txt = '' + s; cls = 'fin'; }
